@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/progress.gd" id="1_xbl15"]
+[ext_resource type="Texture2D" path="res://assets/world/flag.png" id="2_85bu2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tqow5"]
+bg_color = Color(1, 0.9647059, 0.8392157, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.47843137, 0.12156863, 0.27058825, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+corner_detail = 12
+shadow_color = Color(0.32156864, 0.1882353, 0.11764706, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cfhae"]
+bg_color = Color(0.9411765, 0.3764706, 0.56078434, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.47843137, 0.12156863, 0.27058825, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+corner_detail = 12
+shadow_color = Color(0.32156864, 0.1882353, 0.11764706, 0.35)
+
+[node name="Progress" type="ProgressBar" unique_id=1537930847]
+offset_left = 110.0
+offset_top = 62.0
+anchor_right = 1.0
+offset_right = -380.0
+offset_bottom = 96.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_tqow5")
+theme_override_styles/fill = SubResource("StyleBoxFlat_cfhae")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+script = ExtResource("1_xbl15")
+
+[node name="Flag" type="Sprite2D" parent="." unique_id=103172964]
+position = Vector2(1430, 32)
+scale = Vector2(0.26, 0.26)
+texture = ExtResource("2_85bu2")
+centered = false
+offset = Vector2(-66, -336)
+
+[node name="Bear" type="Sprite2D" parent="." unique_id=1318546110]
+position = Vector2(0, 34)
+scale = Vector2(0.3, 0.3)
+offset = Vector2(0, -142)

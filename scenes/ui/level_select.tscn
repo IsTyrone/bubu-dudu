@@ -1,0 +1,278 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_n1411"]
+[ext_resource type="Texture2D" path="res://assets/world/sky.png" id="2_vxici"]
+[ext_resource type="Texture2D" path="res://assets/world/mountains.png" id="3_thf6c"]
+[ext_resource type="Texture2D" path="res://assets/world/clouds_far.png" id="4_f86jd"]
+[ext_resource type="Texture2D" path="res://assets/world/clouds.png" id="5_317l6"]
+[ext_resource type="Texture2D" path="res://assets/world/hills_far.png" id="6_r4hmm"]
+[ext_resource type="Texture2D" path="res://assets/world/hills_near.png" id="7_ichcy"]
+[ext_resource type="Shader" path="res://assets/world/sway.gdshader" id="8_112fn"]
+[ext_resource type="Texture2D" path="res://assets/world/flower_white.png" id="9_povud"]
+[ext_resource type="Texture2D" path="res://assets/world/rock.png" id="10_6k74p"]
+[ext_resource type="Texture2D" path="res://assets/world/tuft.png" id="11_v042j"]
+[ext_resource type="Texture2D" path="res://assets/world/flower_yellow.png" id="12_5ot7t"]
+[ext_resource type="Texture2D" path="res://assets/world/bush.png" id="13_qhps7"]
+[ext_resource type="Texture2D" path="res://assets/world/flower_pink.png" id="14_lv2wu"]
+[ext_resource type="TileSet" path="res://assets/tiles/tileset.tres" id="15_wfm1m"]
+[ext_resource type="Script" path="res://scripts/levels/ground.gd" id="16_77me6"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="17_55e0t"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ebw8u"]
+shader = ExtResource("8_112fn")
+shader_parameter/amount = null
+
+[node name="LevelSelect" type="Node2D" unique_id=1804690333]
+script = ExtResource("1_n1411")
+
+[node name="Background" type="Node2D" parent="." unique_id=989044599]
+z_index = -10
+
+[node name="Sky" type="Parallax2D" parent="Background" unique_id=2089500511]
+scroll_scale = Vector2(0, 1)
+repeat_size = Vector2(1920, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/Sky" unique_id=260797388]
+texture = ExtResource("2_vxici")
+centered = false
+
+[node name="Mountains" type="Parallax2D" parent="Background" unique_id=228737667]
+scroll_scale = Vector2(0.07, 1)
+repeat_size = Vector2(1920, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/Mountains" unique_id=1222756467]
+position = Vector2(0, 480)
+texture = ExtResource("3_thf6c")
+centered = false
+
+[node name="CloudsFar" type="Parallax2D" parent="Background" unique_id=1109311704]
+scroll_scale = Vector2(0.05, 1)
+repeat_size = Vector2(1920, 0)
+autoscroll = Vector2(-6, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/CloudsFar" unique_id=579714795]
+position = Vector2(0, 330)
+texture = ExtResource("4_f86jd")
+centered = false
+
+[node name="Clouds" type="Parallax2D" parent="Background" unique_id=1690615733]
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(1920, 0)
+autoscroll = Vector2(-14, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/Clouds" unique_id=1072743923]
+position = Vector2(0, 230)
+texture = ExtResource("5_317l6")
+centered = false
+
+[node name="HillsFar" type="Parallax2D" parent="Background" unique_id=2143713038]
+scroll_scale = Vector2(0.25, 1)
+repeat_size = Vector2(1920, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/HillsFar" unique_id=354145893]
+position = Vector2(0, 704)
+texture = ExtResource("6_r4hmm")
+centered = false
+
+[node name="HillsNear" type="Parallax2D" parent="Background" unique_id=1573202201]
+scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(1920, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background/HillsNear" unique_id=1510658774]
+position = Vector2(0, 864)
+texture = ExtResource("7_ichcy")
+centered = false
+
+[node name="Plants" type="Node2D" parent="." unique_id=872515735]
+
+[node name="FlowerWhite1" type="Sprite2D" parent="Plants" unique_id=190129359]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(43, 1157)
+scale = Vector2(0.5000565, 0.5000565)
+texture = ExtResource("9_povud")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="FlowerWhite2" type="Sprite2D" parent="Plants" unique_id=473036879]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(21, 1157)
+scale = Vector2(0.5311276, 0.5311276)
+texture = ExtResource("9_povud")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Rock3" type="Sprite2D" parent="Plants" unique_id=1477970275]
+position = Vector2(144, 1160)
+scale = Vector2(0.8261156, 0.8261156)
+texture = ExtResource("10_6k74p")
+centered = false
+offset = Vector2(-60, -72)
+
+[node name="Tuft4" type="Sprite2D" parent="Plants" unique_id=672279559]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(217, 1157)
+scale = Vector2(0.7085475, 0.7085475)
+texture = ExtResource("11_v042j")
+centered = false
+offset = Vector2(-40, -64)
+
+[node name="FlowerYellow5" type="Sprite2D" parent="Plants" unique_id=2029843635]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(253, 1157)
+scale = Vector2(0.6313662, 0.6313662)
+texture = ExtResource("12_5ot7t")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Bush6" type="Sprite2D" parent="Plants" unique_id=1772095389]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(816, 1160)
+scale = Vector2(0.88782007, 0.88782007)
+texture = ExtResource("13_qhps7")
+centered = false
+offset = Vector2(-98, -116)
+
+[node name="Tuft7" type="Sprite2D" parent="Plants" unique_id=2118692783]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(904, 1157)
+scale = Vector2(0.50710624, 0.50710624)
+texture = ExtResource("11_v042j")
+centered = false
+offset = Vector2(-40, -64)
+
+[node name="FlowerWhite8" type="Sprite2D" parent="Plants" unique_id=884211006]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(905, 1157)
+scale = Vector2(0.59962034, 0.59962034)
+texture = ExtResource("9_povud")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Tuft9" type="Sprite2D" parent="Plants" unique_id=1931708962]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(993, 1157)
+scale = Vector2(0.6637219, 0.6637219)
+texture = ExtResource("11_v042j")
+centered = false
+offset = Vector2(-40, -64)
+
+[node name="FlowerPink10" type="Sprite2D" parent="Plants" unique_id=1670763748]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(996, 1157)
+scale = Vector2(0.7022062, 0.7022062)
+texture = ExtResource("14_lv2wu")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="FlowerYellow11" type="Sprite2D" parent="Plants" unique_id=139842895]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1085, 1157)
+scale = Vector2(0.57058704, 0.57058704)
+texture = ExtResource("12_5ot7t")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Tuft14" type="Sprite2D" parent="Plants" unique_id=1626855603]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1292, 1157)
+scale = Vector2(0.5449603, 0.5449603)
+texture = ExtResource("11_v042j")
+centered = false
+offset = Vector2(-40, -64)
+
+[node name="FlowerYellow15" type="Sprite2D" parent="Plants" unique_id=309111593]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1304, 1157)
+scale = Vector2(0.7089648, 0.7089648)
+texture = ExtResource("12_5ot7t")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Bush16" type="Sprite2D" parent="Plants" unique_id=1328772742]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1392, 1160)
+scale = Vector2(0.9888072, 0.9888072)
+texture = ExtResource("13_qhps7")
+centered = false
+offset = Vector2(-98, -116)
+
+[node name="FlowerPink17" type="Sprite2D" parent="Plants" unique_id=243176832]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1506, 1157)
+scale = Vector2(0.64166, 0.64166)
+texture = ExtResource("14_lv2wu")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="FlowerYellow18" type="Sprite2D" parent="Plants" unique_id=631910467]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1605, 1157)
+scale = Vector2(0.6955646, 0.6955646)
+texture = ExtResource("12_5ot7t")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="FlowerPink19" type="Sprite2D" parent="Plants" unique_id=1650310955]
+material = SubResource("ShaderMaterial_ebw8u")
+position = Vector2(1575, 1157)
+scale = Vector2(0.6473205, 0.6473205)
+texture = ExtResource("14_lv2wu")
+centered = false
+offset = Vector2(-32, -96)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1148753909]
+tile_map_data = PackedByteArray("AAD//wwAAAAAAAAAAAD//w0AAAABAAAAAAAAAAwAAAAAAAAAAAAAAA0AAAABAAAAAAABAAwAAAAAAAAAAAABAA0AAAABAAAAAAACAAwAAAAAAAAAAAACAA0AAAABAAAAAAADAAwAAAAAAAAAAAADAA0AAAABAAAAAAAEAAwAAAAAAAAAAAAEAA0AAAABAAAAAAAFAAwAAAAAAAAAAAAFAA0AAAABAAAAAAAGAAwAAAAAAAAAAAAGAA0AAAABAAAAAAAHAAwAAAAAAAAAAAAHAA0AAAABAAAAAAAIAAwAAAAAAAAAAAAIAA0AAAABAAAAAAAJAAwAAAAAAAAAAAAJAA0AAAABAAAAAAAKAAwAAAAAAAAAAAAKAA0AAAABAAAAAAALAAwAAAAAAAAAAAALAA0AAAABAAAAAAAMAAwAAAAAAAAAAAAMAA0AAAABAAAAAAANAAwAAAAAAAAAAAANAA0AAAABAAAAAAAOAAwAAAAAAAAAAAAOAA0AAAABAAAAAAAPAAwAAAAAAAAAAAAPAA0AAAABAAAAAAAQAAwAAAAAAAAAAAAQAA0AAAABAAAAAAARAAwAAAAAAAAAAAARAA0AAAABAAAAAAASAAwAAAAAAAAAAAASAA0AAAABAAAAAAATAAwAAAAAAAAAAAATAA0AAAABAAAAAAAUAAwAAAAAAAAAAAAUAA0AAAABAAAAAAD6/wwAAAAAAAAAAAD6/w0AAAABAAAAAAD7/wwAAAAAAAAAAAD7/w0AAAABAAAAAAD8/wwAAAAAAAAAAAD8/w0AAAABAAAAAAD9/wwAAAAAAAAAAAD9/w0AAAABAAAAAAD+/wwAAAAAAAAAAAD+/w0AAAABAAAAAAAVAAwAAAAAAAAAAAAVAA0AAAABAAAAAAAWAAwAAAAAAAAAAAAWAA0AAAABAAAAAAAXAAwAAAAAAAAAAAAXAA0AAAABAAAAAAAYAAwAAAAAAAAAAAAYAA0AAAABAAAAAAAZAAwAAAAAAAAAAAAZAA0AAAABAAAAAAA=")
+tile_set = ExtResource("15_wfm1m")
+script = ExtResource("16_77me6")
+
+[node name="Camera" type="Camera2D" parent="." unique_id=663982200]
+position = Vector2(960, 804)
+
+[node name="Ui" type="CanvasLayer" parent="." unique_id=426456903]
+
+[node name="Title" type="Label" parent="Ui" unique_id=843917396]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -522.0
+offset_right = 600.0
+offset_bottom = -392.0
+theme = ExtResource("17_55e0t")
+theme_override_constants/outline_size = 30
+theme_override_font_sizes/font_size = 92
+text = "Choose a level"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="GridContainer" parent="Ui" unique_id=2003325035]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -905.0
+offset_top = -325.0
+offset_right = 905.0
+offset_bottom = 335.0
+theme = ExtResource("17_55e0t")
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 40
+columns = 4
+
+[node name="Back" type="Button" parent="Ui" unique_id=1784973584]
+offset_left = 50.0
+offset_top = 40.0
+offset_right = 260.0
+offset_bottom = 132.0
+pivot_offset = Vector2(105, 46)
+theme = ExtResource("17_55e0t")
+text = "Back"

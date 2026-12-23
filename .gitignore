@@ -1,0 +1,21 @@
+# Made by Godot
+.godot/
+build/
+
+# Programs kept next to the project
+tools/godot/
+tools/python/
+Open in Godot.cmd
+
+# One-time scripts from early development
+tools/archive/
+
+# Not ours to share: the original GIFs and the music
+raw_gifs/
+songs/*
+!songs/README.md
+
+__pycache__/
+
+# Notes and recordings, only for this computer
+bugs/

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch.gd" id="s"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="t"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_left.png" id="Left"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_left_down.png" id="Left_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_right.png" id="Right"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_right_down.png" id="Right_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_run.png" id="Run"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_run_down.png" id="Run_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_jump.png" id="Jump"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_jump_down.png" id="Jump_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_punch.png" id="Punch"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_punch_down.png" id="Punch_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_swap.png" id="Swap"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_swap_down.png" id="Swap_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_levels.png" id="Levels"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_levels_down.png" id="Levels_down"]
+
+[sub_resource type="CircleShape2D" id="c"]
+radius = 108.0
+
+[node name="Touch" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("s")
+
+[node name="Left" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Left")
+texture_pressed = ExtResource("Left_down")
+shape = SubResource("c")
+passby_press = true
+action = "move_left"
+
+[node name="Right" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Right")
+texture_pressed = ExtResource("Right_down")
+shape = SubResource("c")
+passby_press = true
+action = "move_right"
+
+[node name="Run" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Run")
+texture_pressed = ExtResource("Run_down")
+shape = SubResource("c")
+
+[node name="Jump" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Jump")
+texture_pressed = ExtResource("Jump_down")
+shape = SubResource("c")
+action = "jump"
+
+[node name="Punch" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Punch")
+texture_pressed = ExtResource("Punch_down")
+shape = SubResource("c")
+action = "punch"
+
+[node name="Swap" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Swap")
+texture_pressed = ExtResource("Swap_down")
+shape = SubResource("c")
+action = "swap"
+
+[node name="Levels" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Levels")
+texture_pressed = ExtResource("Levels_down")
+shape = SubResource("c")
+action = "ui_cancel"
+
+[node name="TurnHint" type="Label" parent="."]
+anchor_right = 1.0
+offset_top = 130.0
+offset_bottom = 250.0
+theme = ExtResource("t")
+theme_override_font_sizes/font_size = 72
+text = "Turn your screen sideways"
+horizontal_alignment = 1

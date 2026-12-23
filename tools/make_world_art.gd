@@ -1,0 +1,459 @@
+extends SceneTree
+# Draws the ground, blocks, coin, particles, plants and background. Never touches the Bubu and Dudu sprites.
+
+const LINE := "#52301e"
+const HEART := "M0 26 C-44 -4 -26 -34 0 -14 C26 -34 44 -4 0 26 Z"
+const T := 96 # tile size
+const SHINE_FRAMES := 8
+
+var rng := RandomNumberGenerator.new()
+var defs := "" # gradients and clips for the picture being drawn
+var ids := 0
+var theme := "" # added to file names, for example "_snow"
+var palette := {} # colours to swap while drawing a theme
+
+const SNOW := {
+	"#8be35f": "#ffffff", "#47ae47": "#d5e8f7", "#2f8a3e": "#7fa9cf", "#c9f58d": "#b9d6ee", "#d8fb9c": "#ffffff", # turf
+	"#cf9259": "#a3a9c4", "#9a6239": "#6f76a0", "#b87a45": "#8e95b5", "#8f5a34": "#6b7196", "#e3b483": "#dbe4f3", # soil
+	"#fbe0bd": "#ffffff", "#f0bd88": "#c9d2e6", "#8a5531": "#6b7196", "#7a4a2a": "#56608a",
+	"#96dc86": "#f4faff", "#5cb56b": "#bcd6ec", "#cdf5ad": "#ffffff", "#c4f0a4": "#ffffff", "#86d37c": "#e6f3fb", "#4fa862": "#8db9cf", # near hills
+	"#a9dfc4": "#dcebf7", "#7fc9ae": "#b3cfe6", "#d3f3dc": "#ffffff", "#7cc4b4": "#c4dcea", "#5fae9f": "#95b8d0", "#5b9a90": "#7f9db5", # far hills
+	"#7fd866": "#ffffff", "#3a9a48": "#b4d3ea", "#2b6b38": "#5f86ab", "#c4f59a": "#ffffff", "#66c653": "#dff0fb", # plants
+}
+
+const AUTUMN := {
+	"#8be35f": "#f9c654", "#47ae47": "#e08a2c", "#2f8a3e": "#a8521f", "#c9f58d": "#ffe48f", "#d8fb9c": "#ffeba6", # turf
+	"#96dc86": "#f0c26a", "#5cb56b": "#d08a45", "#cdf5ad": "#ffe3a0", "#c4f0a4": "#ffe9b0", "#86d37c": "#f79a52", "#4fa862": "#cc5630", # near hills
+	"#a9dfc4": "#f0d3a0", "#7fc9ae": "#dba878", "#d3f3dc": "#fff0cf", "#7cc4b4": "#eaa273", "#5fae9f": "#cf7c5a", "#5b9a90": "#a87058", # far hills
+	"#7fd866": "#ffa14a", "#3a9a48": "#d4552b", "#2b6b38": "#7a3018", "#c4f59a": "#ffd08a", "#66c653": "#f0b03c", # plants
+}
+const BLOSSOM := {
+	"#96dc86": "#bfe8a6", "#5cb56b": "#7cc487", "#86d37c": "#ffc6dd", "#4fa862": "#f08fb8", # near hills
+	"#a9dfc4": "#f6d5e6", "#7fc9ae": "#e3b0d0", "#d3f3dc": "#fff0f7", "#7cc4b4": "#f9bad5", "#5fae9f": "#e394bb", "#5b9a90": "#b0789a", # far hills
+	"#7fd866": "#ffb8d4", "#3a9a48": "#ec7aa8", "#2b6b38": "#9c3a68", "#c4f59a": "#ffe4ee", # bush
+}
+const DESERT := {
+	"#8be35f": "#ffe6a6", "#47ae47": "#efbf6a", "#2f8a3e": "#b57a35", "#c9f58d": "#fff4cf", "#d8fb9c": "#fff6d8", # sand
+	"#96dc86": "#f9d992", "#5cb56b": "#e0a45c", "#cdf5ad": "#fff0c0", "#c4f0a4": "#fff0c0", "#86d37c": "#a3cf70", "#4fa862": "#639c56", # near hills
+	"#a9dfc4": "#f5cf9c", "#7fc9ae": "#e2a676", "#d3f3dc": "#ffe9c8", "#7cc4b4": "#b8c088", "#5fae9f": "#93a06c", "#5b9a90": "#8a7a58", # far hills
+	"#2b6b38": "#8a6a2c", "#66c653": "#e6c766", # tufts
+}
+
+func _init() -> void:
+	rng.seed = 7
+	_tiles()
+	_small_things()
+	_plants()
+	_sky()
+	_clouds()
+	_mountains()
+	_hills()
+	_flag()
+	_other_skies()
+	for look: Array in [["_snow", SNOW], ["_autumn", AUTUMN], ["_blossom", BLOSSOM], ["_desert", DESERT]]:
+		theme = look[0]
+		palette = look[1]
+		if theme != "_blossom": # grows on ordinary grass
+			_tiles()
+		_plants()
+		_hills()
+	theme = ""
+	palette = {}
+	_cactus()
+	_petal()
+	_icons()
+	quit()
+
+
+# ---------------------------------------------------------------- ground and blocks
+
+# Row 0: grass, dirt, then the block's shine animation. Row 1: grass edges and variations. Row 2: the same for dirt.
+# Row 3: the question block's animation, then the empty block it turns into.
+func _tiles() -> void:
+	var s := _grass(0, 0, false, false, 0) + _dirt(1, 0, false, false, 0, false)
+	for i in SHINE_FRAMES:
+		s += _block(2 + i, 0, i)
+	for i in 6: # plain variations, left edge, right edge, both
+		s += _grass(i, 1, i in [3, 5], i in [4, 5], i)
+		s += _dirt(i, 2, i in [3, 5], i in [4, 5], i, false)
+	for i in 4: # the bottom row of the level fades darker: plain, left, right, both
+		s += _dirt(6 + i, 2, i in [1, 3], i in [2, 3], i + 6, true)
+	for i in 3: # more plain bottom tiles, so the pebbles don't repeat
+		s += _dirt(6 + i, 1, false, false, i + 10, true)
+	for i in 8: # the question mark hops once per loop
+		var hop := -7.0 * maxf(sin(TAU * i / 8.0), 0.0)
+		var mark := ""
+		for look: Array in [["#8f1f4c", 3.5], ["#fff6d6", 0.0]]:
+			mark += '<g transform="translate(0 %f)"><path d="M35 38 Q35 26 48 26 Q61 26 61 38 Q61 46 53 49.5 Q48 52 48 57" fill="none" stroke="%s" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="71" r="6" fill="%s"/></g>' % [look[1] + hop, look[0], look[0]]
+		s += _box(i, 3, ["#7a1f45", "#ffa3bd", "#e5427a", "#a82a58", "#ffe6ee"], mark)
+	s += _box(8, 3, ["#5c3d26", "#c4a07f", "#a07a5b", "#7d5a3f", "#dcc0a4"], "")
+	_save("tiles/tiles", T * 10, T * 4, s)
+
+
+func _soil(left: bool, right: bool, look: int, deep: bool) -> String:
+	var s := '<rect width="96" height="96" fill="%s"/>' % (_down("#cf9259", "#9a6239", 0, 96) if deep else "#cf9259")
+	rng.seed = 40 + look
+	# soft patches, then a few pebbles; all kept inside the tile so neighbours always match
+	for i in 5:
+		s += _oval(rng.randf_range(18, 78), rng.randf_range(16, 82), rng.randf_range(8, 15), rng.randf_range(5, 9), "#b87a45", 0.45)
+	for i in 3:
+		var x := rng.randf_range(18, 78)
+		var y := rng.randf_range(44, 82)
+		var r := rng.randf_range(4, 8)
+		s += _oval(x, y + 2, r + 1.5, r * 0.8 + 1.5, "#8f5a34", 0.7) + _oval(x, y, r, r * 0.8, "#e3b483") + _oval(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.25, "#fbe0bd", 0.9)
+	if left:
+		s += '<rect width="16" height="96" fill="%s"/>' % _across("#f0bd88", "#cf9259", 0, 16, 0.9, 0.0)
+		s += '<rect width="5" height="96" fill="#7a4a2a"/>'
+	if right:
+		s += '<rect x="66" width="30" height="96" fill="%s"/>' % _across("#8a5531", "#8a5531", 66, 96, 0.0, 0.6)
+		s += '<rect x="91" width="5" height="96" fill="#7a4a2a"/>'
+	return s
+
+
+func _dirt(col: int, row: int, left: bool, right: bool, look: int, deep: bool) -> String:
+	return '<g transform="translate(%d %d)">%s</g>' % [col * T, row * T, _soil(left, right, look, deep)]
+
+
+func _grass(col: int, row: int, left: bool, right: bool, look: int) -> String:
+	var l := 20 if left else 0
+	var r := 20 if right else 0
+	var body := "M0 %d Q0 0 %d 0 L%d 0 Q96 0 96 %d L96 96 L0 96 Z" % [l, l, 96 - r, r]
+	var fringe := "M0 -4 L96 -4 L96 28 Q90 44 79 40 Q71 37 69 30 Q63 50 49 48 Q38 46 36 32 Q30 42 19 40 Q6 38 0 28 Z"
+	var s := _soil(left, right, look, false)
+	s += '<path d="%s" transform="translate(0 7)" fill="#7a4a2a" opacity="0.45"/>' % fringe
+	s += '<path d="%s" fill="#2f8a3e"/>' % fringe
+	s += '<path d="%s" transform="translate(0 -5)" fill="%s"/>' % [fringe, _down("#8be35f", "#47ae47", 0, 44)]
+	rng.seed = 90 + look
+	for i in 5: # blades drawn on the turf
+		var x := rng.randf_range(10, 86)
+		var y := rng.randf_range(14, 24)
+		s += '<path d="M%.1f %.1f q%.1f -5 %.1f -9" fill="none" stroke="#c9f58d" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>' % [x, y, rng.randf_range(-3, 3), rng.randf_range(-4, 4)]
+	s += '<path d="M%d 4.5 H%d" stroke="#d8fb9c" stroke-width="7" stroke-linecap="%s"/>' % [l * 0.7, 96 - r * 0.7, "round" if left or right else "butt"]
+	if left:
+		s += '<path d="M2.5 40 V20 Q2.5 2.5 20 2.5" fill="none" stroke="#2f8a3e" stroke-width="5"/>'
+	if right:
+		s += '<path d="M93.5 40 V20 Q93.5 2.5 76 2.5" fill="none" stroke="#2f8a3e" stroke-width="5"/>'
+	return '<g transform="translate(%d %d)"><g clip-path="%s">%s</g></g>' % [col * T, row * T, _clip(body), s]
+
+
+# colors: rim, top, bottom, shade, highlight
+func _box(col: int, row: int, colors: Array, picture: String) -> String:
+	var s := '<rect x="3" y="3" width="90" height="90" rx="17" fill="%s"/>' % colors[0]
+	s += '<rect x="8" y="8" width="80" height="80" rx="13" fill="%s"/>' % _down(colors[1], colors[2], 8, 88)
+	s += '<path d="M10 74 Q10 88 24 88 H72 Q86 88 86 74 Q84 80 72 80 H24 Q12 80 10 74 Z" fill="%s" opacity="0.75"/>' % colors[3]
+	s += '<path d="M13 24 Q13 12.5 25 12.5 H71 Q83 12.5 83 24" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round" opacity="0.95"/>' % colors[4]
+	for x in [16, 80]:
+		for y in [22, 76]:
+			s += _oval(x, y, 3.2, 3.2, colors[3])
+	return '<g transform="translate(%d %d)">%s</g>' % [col * T, row * T, s + picture]
+
+
+func _block(col: int, row: int, frame: int) -> String:
+	var s := '<rect x="3" y="3" width="90" height="90" rx="17" fill="#6e3d12"/>'
+	s += '<rect x="8" y="8" width="80" height="80" rx="13" fill="%s"/>' % _down("#ffe07a", "#e88a1f", 8, 88)
+	s += '<path d="M10 74 Q10 88 24 88 H72 Q86 88 86 74 Q84 80 72 80 H24 Q12 80 10 74 Z" fill="#b9610f" opacity="0.75"/>'
+	s += '<path d="M13 24 Q13 12.5 25 12.5 H71 Q83 12.5 83 24" fill="none" stroke="#fff6c9" stroke-width="5" stroke-linecap="round" opacity="0.95"/>'
+	s += '<rect x="20" y="20" width="56" height="54" rx="11" fill="%s" stroke="#c8741a" stroke-width="3.5"/>' % _down("#f7ab38", "#ffcf63", 20, 74)
+	for paw: Array in [["#b9610f", 2.5, 0.9], ["#fff0b8", 0.0, 1.0]]: # carved paw print
+		s += '<g transform="translate(48 %f)" fill="%s" opacity="%f"><ellipse cy="8" rx="13" ry="10.5"/><ellipse cx="-16" cy="-4" rx="5" ry="6.5"/><ellipse cx="-6" cy="-13" rx="5" ry="7"/><ellipse cx="6" cy="-13" rx="5" ry="7"/><ellipse cx="16" cy="-4" rx="5" ry="6.5"/></g>' % [47 + paw[1], paw[0], paw[2]]
+	for x in [15, 81]:
+		for y in [15.5, 78]:
+			s += _oval(x, y + 1, 3.6, 3.6, "#8f4c10") + _oval(x - 0.5, y, 2.6, 2.6, "#ffe9a3")
+	if frame > 0: # a glint slides across
+		var x := lerpf(-50, 110, (frame - 1.0) / (SHINE_FRAMES - 2.0))
+		s += '<g clip-path="%s"><path d="M%.1f 96 l40 -96 h20 l-40 96 Z M%.1f 96 l40 -96 h7 l-40 96 Z" fill="#ffffff" opacity="0.6"/></g>' % [_clip("M21 8 H75 Q88 8 88 21 V75 Q88 88 75 88 H21 Q8 88 8 75 V21 Q8 8 21 8 Z"), x, x + 28]
+	return '<g transform="translate(%d %d)">%s</g>' % [col * T, row * T, s]
+
+
+# ---------------------------------------------------------------- coin, particles, plants
+
+func _small_things() -> void:
+	_save("world/coin", 128, 128,
+		'<circle cx="64" cy="64" r="57" fill="%s"/>' % LINE
+		+ '<circle cx="64" cy="64" r="51" fill="%s"/>' % _down("#ffe873", "#ee9a12", 13, 115)
+		+ '<circle cx="64" cy="64" r="39" fill="%s" stroke="#d07c0c" stroke-width="4"/>' % _down("#f9b52b", "#ffe06a", 25, 103)
+		+ '<path d="%s" transform="translate(64 71) scale(0.86)" fill="#c9720a"/>' % HEART
+		+ '<path d="%s" transform="translate(64 67) scale(0.86)" fill="#fff3bd"/>' % HEART
+		+ '<path d="M22 54 A44 44 0 0 1 50 23" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.95"/>'
+		+ '<circle cx="61" cy="19.5" r="4" fill="#ffffff" opacity="0.95"/>')
+	_save("effects/puff", 64, 64, '<g fill="#d9c7ae"><circle cx="24" cy="36" r="18"/><circle cx="42" cy="38" r="16"/><circle cx="34" cy="24" r="16"/></g><g fill="#ffffff"><circle cx="23" cy="33" r="15.5"/><circle cx="41" cy="35" r="13.5"/><circle cx="33" cy="22" r="13.5"/></g>')
+	_save("effects/sparkle", 64, 64, '<circle cx="32" cy="32" r="26" fill="%s"/><path d="M32 3 Q36 28 61 32 Q36 36 32 61 Q28 36 3 32 Q28 28 32 3 Z" fill="#fffbe0" stroke="#ffc24a" stroke-width="2.5" stroke-linejoin="round"/>' % _glow("#ffe48a", 32, 32, 26, 0.7))
+	_save("effects/heart", 64, 64, '<path d="%s" transform="translate(32 34) scale(0.9)" fill="%s" stroke="#b83a5e" stroke-width="4" stroke-linejoin="round"/><ellipse cx="21" cy="23" rx="5" ry="3.5" fill="#ffffff" opacity="0.85" transform="rotate(-35 21 23)"/>' % [HEART, _down("#ff9db5", "#f0587f", -30, 28)])
+
+
+func _plants() -> void:
+	# Every plant stands on the bottom edge of its picture.
+	var puffs := [[38, 78, 30], [78, 56, 40], [122, 60, 36], [158, 80, 28], [98, 84, 40]]
+	var bush := ""
+	for look: Array in [[5, "#2b6b38"], [0, _down("#7fd866", "#3a9a48", 16, 118)]]:
+		for p: Array in puffs:
+			bush += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [p[0], p[1], p[2] + look[0], look[1]]
+	for p: Array in puffs.slice(0, 4):
+		bush += '<path d="M%d %d a%d %d 0 0 1 %d %d" fill="none" stroke="#c4f59a" stroke-width="5" stroke-linecap="round" opacity="0.8"/>' % [p[0] - p[2] * 0.62, p[1] - p[2] * 0.2, p[2] * 0.7, p[2] * 0.7, p[2] * 0.62, -p[2] * 0.42]
+	for berry: Array in [[60, 78], [92, 50], [134, 74], [112, 92]]:
+		bush += _oval(berry[0], berry[1], 6.5, 6.5, "#a82f4e") + _oval(berry[0] - 0.5, berry[1] - 1, 5, 5, "#ff6f8d") + _oval(berry[0] - 2, berry[1] - 3, 1.6, 1.3, "#ffffff")
+	_save("world/bush", 196, 116, bush)
+
+	var tuft := ""
+	for look: Array in [["#2b6b38", 13], ["#66c653", 7]]:
+		for b: Array in [[20, -14, 26], [30, -6, 40], [40, 2, 48], [50, 9, 38], [60, 16, 24]]:
+			tuft += '<path d="M%d 66 q%d %d %d %d" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>' % [b[0], b[1] * 0.2, -b[2] * 0.6, b[1], -b[2], look[0], look[1]]
+	_save("world/tuft", 80, 64, tuft)
+
+	for kind: Array in [["pink", "#ff9cc0", "#b8406e"], ["yellow", "#ffe169", "#c98414"], ["white", "#ffffff", "#7f8fc0"]]:
+		var f := '<path d="M32 98 Q28 72 32 40" fill="none" stroke="#2b6b38" stroke-width="9" stroke-linecap="round"/><path d="M32 98 Q28 72 32 40" fill="none" stroke="#5cbc4c" stroke-width="4.5" stroke-linecap="round"/>'
+		f += '<path d="M31 80 Q46 76 52 62 Q34 60 31 80 Z" fill="#6fd058" stroke="#2b6b38" stroke-width="3" stroke-linejoin="round"/>'
+		for look: Array in [[kind[2], 11.5], [kind[1], 8.5]]:
+			for i in 5:
+				var a := TAU * i / 5.0 - PI / 2
+				f += _oval(32 + 12.5 * cos(a), 26 + 12.5 * sin(a), look[1], look[1], look[0])
+		f += _oval(32, 26, 8, 8, "#c7780f") + _oval(32, 25.5, 6, 6, "#ffc93d")
+		_save("world/flower_" + kind[0], 64, 96, f)
+
+	_save("world/rock", 120, 72, '<path d="M8 76 Q2 40 32 26 Q48 4 76 14 Q108 20 112 76 Z" fill="%s" stroke="#5a5568" stroke-width="5"/><path d="M26 44 Q36 34 46 32 M54 24 Q64 18 76 23" fill="none" stroke="#f3f2fa" stroke-width="6" stroke-linecap="round" opacity="0.85"/><path d="M70 76 Q96 66 94 40 Q112 52 109 76 Z" fill="#6f6a82" opacity="0.45"/>' % _down("#c9c7d8", "#8c889e", 10, 72))
+
+
+func _flag() -> void:
+	# The end of a level. Stands on the bottom edge of its picture.
+	var s := '<path d="M20 340 Q24 300 66 300 Q108 300 112 340 Z" fill="%s" stroke="#5a5568" stroke-width="5"/>' % _down("#c9c7d8", "#8c889e", 300, 340)
+	s += '<rect x="57" y="26" width="18" height="290" rx="8" fill="%s" stroke="#6e3d12" stroke-width="5"/>' % _across("#ffe9a3", "#e88a1f", 57, 75, 1, 1)
+	s += '<path d="M75 44 Q120 26 160 46 Q196 62 232 46 L214 104 L232 160 Q196 178 160 160 Q120 142 75 160 Z" fill="%s" stroke="#7a1f45" stroke-width="7" stroke-linejoin="round"/>' % _down("#ffa3bd", "#e5427a", 30, 170)
+	s += '<path d="%s" transform="translate(146 104) scale(0.95)" fill="#a82a58"/><path d="%s" transform="translate(146 100) scale(0.95)" fill="#fff6d6"/>' % [HEART, HEART]
+	s += '<circle cx="66" cy="22" r="16" fill="%s" stroke="#6e3d12" stroke-width="5"/><circle cx="61" cy="17" r="4.5" fill="#ffffff"/>' % _down("#ffe873", "#ee9a12", 6, 38)
+	_save("world/flag", 240, 340, s)
+	_save("effects/snow", 32, 32, '<circle cx="16" cy="16" r="13" fill="#ffffff"/>')
+
+
+# ---------------------------------------------------------------- background
+
+func _cactus() -> void:
+	# The bush of the desert.
+	var body := "M98 116 V40 M98 84 H56 V52 M98 70 H140 V34"
+	var s := ""
+	for look: Array in [["#2f6b3c", 42], [_down("#8fd873", "#3f9a4c", 16, 116), 32]]:
+		s += '<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round" stroke-linejoin="round"/>' % [body, look[0], look[1]]
+	s += '<path d="M92 112 V42 M104 112 V42 M54 74 V54 M138 58 V36" fill="none" stroke="#2f7a42" stroke-width="3" stroke-linecap="round" opacity="0.55"/>'
+	for i in 5:
+		s += _oval(98 + 8 * cos(TAU * i / 5.0), 20 + 8 * sin(TAU * i / 5.0), 6.5, 6.5, "#ff7fa6")
+	s += _oval(98, 20, 5, 5, "#ffe169")
+	_save("world/bush_desert", 196, 116, s)
+
+
+func _petal() -> void:
+	_save("effects/petal", 48, 48, '<path d="M24 4 Q44 20 34 40 Q24 48 14 40 Q4 20 24 4 Z" fill="#ffffff"/><path d="M24 12 Q26 26 24 40" fill="none" stroke="#000000" stroke-width="2" opacity="0.15"/>')
+
+
+func _icons() -> void:
+	# For the buttons: cream with a dark edge, like their text.
+	var teeth := ""
+	for i in 8:
+		teeth += '<rect x="41" y="6" width="18" height="26" rx="5" transform="rotate(%d 50 50)"/>' % (i * 45)
+	var gear := '<g %s>' + teeth + '<circle cx="50" cy="50" r="31"/></g>'
+	_save("ui/gear", 100, 100, gear % 'fill="#7a1f45" stroke="#7a1f45" stroke-width="10" stroke-linejoin="round"' + gear % 'fill="#fff6d6"' + '<circle cx="50" cy="50" r="13" fill="#7a1f45"/>')
+	var horn := '<path d="M14 38 H32 L54 20 V80 L32 62 H14 Z" fill="#fff6d6" stroke="#7a1f45" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>'
+	for icon: Array in [["sound", "M66 38 Q74 50 66 62 M78 27 Q94 50 78 73"], ["muted", "M68 40 L88 60 M88 40 L68 60"]]:
+		var lines := '<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
+		_save("ui/" + icon[0], 100, 100, horn + lines % [icon[1], "#7a1f45", 17] + lines % [icon[1], "#fff6d6", 8])
+
+
+	# Touch buttons: see-through until pressed.
+	var line := '<path d="%s" fill="none" stroke="#fff6d6" stroke-width="%d" stroke-linecap="round" stroke-linejoin="round"/>'
+	for button: Array in [
+		["left", "M118 62 L76 100 L118 138", 20], ["right", "M82 62 L124 100 L82 138", 20], ["jump", "M100 142 V66 M64 100 L100 62 L136 100", 20],
+		["run", "M60 66 L96 100 L60 134 M106 66 L142 100 L106 134", 18], ["swap", "M58 82 H138 L118 60 M142 118 H62 L82 140", 14],
+		["punch", "M70 138 V112 Q52 104 56 82 Q62 56 92 58 H112 Q144 60 144 88 Q144 108 126 114 V138 Z M70 124 H126 M98 86 Q82 88 84 102 Q92 108 104 100", 11],
+		["levels", "M66 66 H86 V86 H66 Z M114 66 H134 V86 H114 Z M66 114 H86 V134 H66 Z M114 114 H134 V134 H114 Z", 14],
+	]:
+		for look: Array in [["", "#f0608f", 0.6], ["_down", "#d63f73", 0.95]]:
+			_save("ui/touch_%s%s" % [button[0], look[0]], 200, 200, '<circle cx="100" cy="100" r="92" fill="%s" fill-opacity="%.2f" stroke="#7a1f45" stroke-opacity="0.85" stroke-width="8"/>' % [look[1], look[2]] + line % [button[1], button[2]])
+
+
+func _other_skies() -> void:
+	for day: Array in [
+		["autumn", ["#5fa8cf", "#a9d3dc", "#ffe3b4", "#fff1d0"], "#fff4d0", 520, 96],
+		["blossom", ["#8fb8f5", "#c9d2fb", "#ffd9ea", "#fff0f5"], "#ffffff", 470, 80],
+		["desert", ["#2f9fdc", "#7fcdea", "#fbe9b8", "#ffe2a0"], "#fff6c4", 440, 120],
+	]:
+		var c: Array = day[1]
+		var fill := _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, c[0], 1], [0.4, c[1], 1], [0.72, c[2], 1], [1.0, c[3], 1]])
+		_save("world/sky_" + day[0], 1920, 1344, '<rect width="1920" height="1344" fill="%s"/><circle cx="1420" cy="%d" r="430" fill="%s"/><circle cx="1420" cy="%d" r="%d" fill="%s"/>' % [fill, day[3], _glow(day[2], 1420, day[3], 430, 0.8), day[3], day[4], day[2]])
+
+	var night := '<rect width="1920" height="1344" fill="%s"/>' % _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, "#081233", 1], [0.45, "#153060", 1], [0.75, "#2b6485", 1], [1.0, "#7fc4c4", 1]])
+	rng.seed = 8
+	for i in 130:
+		night += '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#ffffff" opacity="%.2f"/>' % [rng.randf_range(10, 1910), rng.randf_range(264, 900), rng.randf_range(1.2, 3.0), rng.randf_range(0.4, 1)]
+	for band: Array in [[520, "#9a78ff", 1.0, 0.5], [640, "#3fe0c0", 3.1, 0.6], [740, "#7dffa8", 5.0, 0.5]]: # curtains of light, in thin strips
+		for x in range(0, 1920, 8):
+			var a: float = x / 1920.0 * TAU
+			var low: float = band[0] + 60 * sin(a * 2 + band[2]) + 16 * sin(a * 7 + band[2])
+			var high: float = low - 260 - 70 * sin(a * 5 + band[2]) - 25 * sin(a * 23)
+			var light: float = band[3] * (0.75 + 0.25 * sin(a * 11 + band[2]))
+			night += '<rect x="%d" y="%.1f" width="8" height="%.1f" fill="%s"/>' % [x, high, low - high + 50, _gradient('x1="0" y1="%.1f" x2="0" y2="%.1f"' % [high, low + 50], [[0.0, band[1], 0], [0.8, band[1], light], [1.0, band[1], 0]])]
+	_save("world/sky_aurora", 1920, 1344, night)
+
+	var g := _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, "#5a56b8", 1], [0.3, "#b566b4", 1], [0.52, "#ff8f7c", 1], [0.72, "#ffc27a", 1], [1.0, "#ffe6a8", 1]])
+	var s := '<rect width="1920" height="1344" fill="%s"/>' % g
+	s += '<circle cx="1420" cy="640" r="520" fill="%s"/><circle cx="1420" cy="640" r="104" fill="#fff1c4"/>' % _glow("#ffe9a0", 1420, 640, 520, 0.8)
+	_save("world/sky_sunset", 1920, 1344, s)
+
+	g = _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, "#0e1546", 1], [0.4, "#25307a", 1], [0.7, "#4b55a6", 1], [1.0, "#8a86cc", 1]])
+	s = '<rect width="1920" height="1344" fill="%s"/>' % g
+	rng.seed = 5
+	for i in 130:
+		s += _oval(rng.randf_range(10, 1910), rng.randf_range(264, 900), 1, 1, "#ffffff").replace('rx="1.00" ry="1.00"', 'r="%.1f"' % rng.randf_range(1.2, 3.2)).replace("ellipse", "circle").replace('opacity="1.00"', 'opacity="%.2f"' % rng.randf_range(0.4, 1))
+	s += '<circle cx="1420" cy="480" r="330" fill="%s"/><circle cx="1420" cy="480" r="84" fill="#fff6d2"/>' % _glow("#cfd8ff", 1420, 480, 330, 0.55)
+	s += _oval(1392, 456, 17, 15, "#eadfae") + _oval(1448, 498, 23, 20, "#eadfae") + _oval(1440, 440, 10, 9, "#eadfae")
+	_save("world/sky_night", 1920, 1344, s)
+
+	g = _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, "#6fa9dc", 1], [0.45, "#b3d8f1", 1], [0.8, "#e9f5fc", 1], [1.0, "#ffffff", 1]])
+	s = '<rect width="1920" height="1344" fill="%s"/><circle cx="1420" cy="480" r="430" fill="%s"/><circle cx="1420" cy="480" r="62" fill="#ffffff"/>' % [g, _glow("#ffffff", 1420, 480, 430, 0.8)]
+	_save("world/sky_snow", 1920, 1344, s)
+
+
+func _sky() -> void:
+	var g := _gradient('x1="0" y1="0" x2="0" y2="1344"', [[0.0, "#3fa4ec", 1], [0.4, "#86d0fa", 1], [0.68, "#d3f0fb", 1], [0.8, "#fff4d9", 1], [1.0, "#ffe9c4", 1]])
+	var s := '<rect width="1920" height="1344" fill="%s"/>' % g
+	s += '<circle cx="1420" cy="480" r="430" fill="%s"/>' % _glow("#fff6cf", 1420, 480, 430, 0.75)
+	s += '<circle cx="1420" cy="480" r="66" fill="#fffbe6"/>'
+	_save("world/sky", 1920, 1344, s)
+
+
+func _cloud(x: float, y: float, size: float, alpha: float) -> String:
+	var puffs := [[-104, 14, 36], [-62, -14, 50], [-6, -38, 64], [56, -18, 52], [104, 12, 38], [-30, 14, 46], [30, 16, 46]]
+	var s := '<g transform="translate(%f %f) scale(%f)" opacity="%f">' % [x, y, size, alpha]
+	for look: Array in [[9, 3, "#b4d9f3"], [0, 0, _down("#ffffff", "#dceefb", -70, 56)]]:
+		s += '<g fill="%s">' % look[2]
+		for p: Array in puffs:
+			s += '<circle cx="%d" cy="%d" r="%d"/>' % [p[0], p[1] + look[0], p[2]]
+		s += '<rect x="-138" y="%d" width="278" height="38" rx="19"/></g>' % (16 + look[0])
+	for p: Array in puffs.slice(1, 4): # sunlit rims
+		s += '<path d="M%f %f a%f %f 0 0 1 %f %f" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>' % [p[0] - p[2] * 0.7, p[1] - p[2] * 0.25, p[2] * 0.75, p[2] * 0.75, p[2] * 0.65, -p[2] * 0.45]
+	return s + "</g>"
+
+
+func _clouds() -> void:
+	_save("world/clouds", 1920, 420, _cloud(250, 150, 1.0, 1) + _cloud(850, 290, 0.66, 1) + _cloud(1220, 120, 0.82, 1) + _cloud(1650, 280, 1.08, 1))
+	_save("world/clouds_far", 1920, 300, _cloud(120, 120, 0.42, 0.75) + _cloud(520, 210, 0.5, 0.75) + _cloud(930, 90, 0.36, 0.75) + _cloud(1330, 200, 0.46, 0.75) + _cloud(1740, 110, 0.4, 0.75))
+
+
+func _mountains() -> void:
+	var s := ""
+	var body := _down("#8fb7e2", "#cfe8f4", 60, 760)
+	for m: Array in [[330, 190, 360], [1500, 170, 380], [930, 110, 430], [20, 290, 300], [640, 320, 280], [1230, 310, 300], [1780, 330, 260]]:
+		for wrap in [-1920, 0, 1920]:
+			var x: float = m[0] + wrap
+			var top: float = m[1]
+			var w: float = m[2]
+			var low := 780.0
+			if x + w < 0 or x - w > 1920:
+				continue
+			s += '<path d="M%f %f Q%f %f %f %f Q%f %f %f %f Z" fill="%s"/>' % [x - w, low, x - w * 0.2, top - 20, x, top, x + w * 0.2, top - 20, x + w, low, body]
+			s += '<path d="M%f %f Q%f %f %f %f L%f %f Q%f %f %f %f Z" fill="#6f98cf" opacity="0.28"/>' % [x, top, x + w * 0.2, top - 20, x + w, low, x + w * 0.2, low, x - w * 0.12, top + 260, x, top]
+			# snow, following the same slopes
+			var a := _slope(x, top, -w, low, 0.33)
+			var b := _slope(x, top, w, low, 0.33)
+			s += '<path d="M%f %f Q%f %f %f %f Q%f %f %f %f L%f %f L%f %f L%f %f L%f %f L%f %f Z" fill="#ffffff" opacity="0.92"/>' % [
+				a.x, a.y, lerpf(x, x - w * 0.2, 0.33), lerpf(top, top - 20, 0.33), x, top, lerpf(x, x + w * 0.2, 0.33), lerpf(top, top - 20, 0.33), b.x, b.y,
+				lerpf(a.x, b.x, 0.8), b.y - 26, lerpf(a.x, b.x, 0.62), b.y + 14, lerpf(a.x, b.x, 0.46), b.y - 22, lerpf(a.x, b.x, 0.3), b.y + 12, lerpf(a.x, b.x, 0.16), b.y - 20]
+	s += '<rect y="380" width="1920" height="380" fill="%s"/>' % _gradient('x1="0" y1="380" x2="0" y2="760"', [[0.0, "#e8f6fa", 0.0], [1.0, "#e8f6fa", 0.85]])
+	_save("world/mountains", 1920, 760, s)
+
+
+# A point part of the way down a mountainside (which is a quadratic curve).
+func _slope(x: float, top: float, w: float, low: float, t: float) -> Vector2:
+	return Vector2(x, top).bezier_interpolate(Vector2(x, top).lerp(Vector2(x + w * 0.2, top - 20), 2.0 / 3.0), Vector2(x + w, low).lerp(Vector2(x + w * 0.2, top - 20), 2.0 / 3.0), Vector2(x + w, low), t)
+
+
+func _hills() -> void:
+	var far := [[2, 90, 0.4], [5, 34, 1.9]]
+	rng.seed = 21
+	var s := ""
+	for i in 34: # a wood along the ridge
+		var x := 1920.0 * (i + rng.randf_range(0.1, 0.9)) / 34.0
+		if sin(x / 1920.0 * TAU * 3.0) > -0.35:
+			s += _tree(x, _ridge(210, far, x) + 16, rng.randf_range(0.34, 0.55), "#7cc4b4", "#5fae9f", "#5b9a90", 1920)
+	s += _hill(640, 210, far, "#a9dfc4", "#7fc9ae", "#d3f3dc")
+	_save("world/hills_far", 1920, 640, s)
+
+	var near := [[3, 80, 2.2], [7, 22, 0.6]]
+	s = ""
+	for x: float in [90, 215, 300, 690, 800, 1075, 1330, 1445, 1500, 1790]:
+		s += _tree(x, _ridge(190, near, x) + 14, rng.randf_range(0.62, 0.95), "#86d37c", "#4fa862", "#8a6a4c", 1920)
+	s += _hill(480, 190, near, "#96dc86", "#5cb56b", "#cdf5ad")
+	for i in 16: # soft patches of light on the slopes
+		var x := rng.randf_range(120, 1800)
+		s += _oval(x, _ridge(190, near, x) + rng.randf_range(70, 190), rng.randf_range(40, 90), rng.randf_range(9, 18), "#c4f0a4", 0.35)
+	_save("world/hills_near", 1920, 480, s)
+
+
+func _ridge(base: float, waves: Array, x: float) -> float:
+	for w: Array in waves: # whole waves only, so the picture repeats without a seam
+		base -= w[1] * sin(TAU * w[0] * x / 1920.0 + w[2])
+	return base
+
+
+func _hill(h: int, base: float, waves: Array, top_color: String, low_color: String, rim: String) -> String:
+	var top := ""
+	for x in range(-40, 1961, 20):
+		top += "%s%d %.1f " % ["M" if x == -40 else "L", x, _ridge(base, waves, x)]
+	return '<path d="%sL1960 %d L-40 %d Z" fill="%s"/><path d="%s" transform="translate(0 6)" fill="none" stroke="%s" stroke-width="12" opacity="0.8"/>' % [top, h, h, _down(top_color, low_color, base - 100, h), top, rim]
+
+
+func _tree(x: float, y: float, size: float, light: String, dark: String, trunk: String, wrap: int) -> String:
+	var s := ""
+	for shift in [0, -wrap, wrap]:
+		if x + shift < -120 or x + shift > wrap + 120:
+			continue
+		s += '<g transform="translate(%f %f) scale(%f)"><path d="M-9 6 Q-6 -40 -8 -70 L8 -70 Q6 -40 10 6 Z" fill="%s"/>' % [x + shift, y, size, trunk]
+		for c: Array in [[-34, -88, 34], [34, -88, 34], [0, -124, 42], [0, -86, 38]]:
+			s += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [c[0], c[1], c[2], dark]
+		for c: Array in [[-36, -95, 26], [28, -97, 24], [-5, -132, 33]]:
+			s += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [c[0], c[1], c[2], light]
+		s += "</g>"
+	return s
+
+
+# ---------------------------------------------------------------- helpers
+
+func _oval(x: float, y: float, rx: float, ry: float, fill: String, alpha := 1.0) -> String:
+	return '<ellipse cx="%.2f" cy="%.2f" rx="%.2f" ry="%.2f" fill="%s" opacity="%.2f"/>' % [x, y, rx, ry, fill, alpha]
+
+
+func _gradient(line: String, stops: Array) -> String:
+	ids += 1
+	defs += '<linearGradient id="g%d" gradientUnits="userSpaceOnUse" %s>' % [ids, line]
+	for s: Array in stops:
+		defs += '<stop offset="%f" stop-color="%s" stop-opacity="%f"/>' % s
+	defs += "</linearGradient>"
+	return "url(#g%d)" % ids
+
+
+func _down(from: String, to: String, y1: float, y2: float) -> String:
+	return _gradient('x1="0" y1="%f" x2="0" y2="%f"' % [y1, y2], [[0.0, from, 1.0], [1.0, to, 1.0]])
+
+
+func _across(from: String, to: String, x1: float, x2: float, a1: float, a2: float) -> String:
+	return _gradient('x1="%f" y1="0" x2="%f" y2="0"' % [x1, x2], [[0.0, from, a1], [1.0, to, a2]])
+
+
+func _glow(color: String, x: float, y: float, r: float, alpha: float) -> String:
+	ids += 1
+	defs += '<radialGradient id="g%d" gradientUnits="userSpaceOnUse" cx="%f" cy="%f" r="%f"><stop offset="0" stop-color="%s" stop-opacity="%f"/><stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient>' % [ids, x, y, r, color, alpha, color]
+	return "url(#g%d)" % ids
+
+
+func _clip(path: String) -> String:
+	ids += 1
+	defs += '<clipPath id="g%d"><path d="%s"/></clipPath>' % [ids, path]
+	return "url(#g%d)" % ids
+
+
+func _save(file: String, w: int, h: int, body: String) -> void:
+	for color: String in palette:
+		body = body.replace(color, palette[color])
+		defs = defs.replace(color, palette[color])
+	var image := Image.new()
+	var err := image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs>%s</defs>%s</svg>' % [w, h, w, h, defs, body])
+	defs = ""
+	assert(err == OK and image.get_size() == Vector2i(w, h), "could not draw " + file)
+	image.save_png("res://assets/%s%s.png" % [file, theme])

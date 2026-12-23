@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterStats" format=3]
+
+[ext_resource type="SpriteFrames" path="res://characters/dudu_frames.tres" id="1_fdpmh"]
+[ext_resource type="Script" path="res://scripts/characters/character_stats.gd" id="2_d04wx"]
+
+[resource]
+script = ExtResource("2_d04wx")
+frames = ExtResource("1_fdpmh")
+walk_speed = 5.5
+run_speed = 8.5
+accel = 18.0
+jump_height = 3.75
+fall_multiplier = 1.7

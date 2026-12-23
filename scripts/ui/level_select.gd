@@ -1,0 +1,80 @@
+extends Node2D
+# Makes one picture card for every level in Levels.LIST.
+
+@onready var cards: GridContainer = $Ui/Cards
+
+
+func _ready() -> void:
+	$Ui/Back.pressed.connect(Levels.fade_to.bind(self, Levels.MENU))
+	for i in Levels.LIST.size():
+		cards.add_child(_card(i))
+	cards.get_child(0).grab_focus()
+
+
+func _process(_delta: float) -> void:
+	Levels.rest_camera($Camera)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		Levels.fade_to(self, Levels.MENU)
+
+
+func _card(index: int) -> Button:
+	var level: Dictionary = Levels.LIST[index]
+	var card := Button.new()
+	card.name = "Level%d" % (index + 1)
+	card.theme_type_variation = "Card"
+	card.custom_minimum_size = Vector2(430, 310)
+	card.pivot_offset = card.custom_minimum_size / 2.0
+	card.pressed.connect(Levels.fade_to.bind(self, level.scene))
+
+	var picture := TextureRect.new()
+	picture.texture = load(level.picture)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.position = Vector2(16, 16)
+	picture.size = Vector2(398, 211)
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(picture)
+
+	var title := _label("%d. %s" % [index + 1, level.name], 236)
+	card.add_child(title)
+	var best := Levels.best(index)
+	if best >= 0:
+		card.add_child(_label("x %d" % best, 168)) # on the picture
+		card.get_child(-1).position.x += 48
+		card.add_child(_icon("res://assets/world/coin.png", Vector2(26, 176), 42))
+		var heart := _icon("res://assets/effects/heart.png", Vector2(350, -24), 92) # finished
+		heart.name = "Finished"
+		card.add_child(heart)
+
+	for change: Signal in [card.mouse_entered, card.focus_entered]:
+		change.connect(_grow.bind(card, 1.04))
+	for change: Signal in [card.mouse_exited, card.focus_exited]:
+		change.connect(_grow.bind(card, 1.0))
+	return card
+
+
+func _label(text: String, y: float) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(26, y)
+	label.size = Vector2(378, 58)
+	label.add_theme_font_size_override("font_size", 34)
+	return label
+
+
+func _icon(path: String, at: Vector2, size: float) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = load(path)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.position = at
+	icon.size = Vector2(size, size)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
+
+
+func _grow(card: Button, size: float) -> void:
+	card.create_tween().tween_property(card, "scale", Vector2(size, size), 0.12)

@@ -1,0 +1,70 @@
+class_name Levels
+# The list of levels, the saved scores and the fade between screens.
+# To add a level: make its scene (copy one, it needs a Goal), add a line here, then run tools/make_level_pictures.gd.
+# shortcut: the level select screen fits eight cards; add a page or make them smaller for more.
+
+const LIST := [
+	{name = "Sunny Meadow", scene = "res://scenes/levels/level_1.tscn", picture = "res://assets/levels/1.png"},
+	{name = "Sunset Hills", scene = "res://scenes/levels/level_2.tscn", picture = "res://assets/levels/2.png"},
+	{name = "Starry Night", scene = "res://scenes/levels/level_3.tscn", picture = "res://assets/levels/3.png"},
+	{name = "Snowy Peaks", scene = "res://scenes/levels/level_4.tscn", picture = "res://assets/levels/4.png"},
+	{name = "Maple Woods", scene = "res://scenes/levels/level_5.tscn", picture = "res://assets/levels/5.png"},
+	{name = "Cherry Blossoms", scene = "res://scenes/levels/level_6.tscn", picture = "res://assets/levels/6.png"},
+	{name = "Sandy Desert", scene = "res://scenes/levels/level_7.tscn", picture = "res://assets/levels/7.png"},
+	{name = "Northern Lights", scene = "res://scenes/levels/level_8.tscn", picture = "res://assets/levels/8.png"},
+]
+const MENU := "res://scenes/ui/main_menu.tscn"
+const SELECT := "res://scenes/ui/level_select.tscn"
+
+static var save_path := "user://progress.cfg" # tests use another file
+
+
+static func index_of(scene: String) -> int:
+	for i in LIST.size():
+		if LIST[i].scene == scene:
+			return i
+	return -1
+
+
+# Most coins collected in a finished run, or -1 if the level was never finished.
+static func best(index: int) -> int:
+	var file := ConfigFile.new()
+	file.load(save_path) # a missing file just means no scores yet
+	return file.get_value("coins", _key(index), -1)
+
+
+# The name a score is saved under: where the scenes were at first, so that old scores still count.
+static func _key(index: int) -> String:
+	return "res://scenes/" + LIST[index].scene.get_file().replace("level_1.", "test_level.")
+
+
+static func save_score(index: int, coins: int) -> void:
+	if coins <= best(index):
+		return
+	var file := ConfigFile.new()
+	file.load(save_path)
+	file.set_value("coins", _key(index), coins)
+	if file.save(save_path) != OK:
+		push_warning("could not save the score")
+
+
+static func fade_to(from: Node, scene: String) -> void:
+	if from.has_node("Fade"): # already leaving
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Fade"
+	layer.layer = 100
+	var cover := ColorRect.new() # also catches clicks during the fade
+	cover.color = Color("fff6d6")
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.modulate.a = 0.0
+	layer.add_child(cover)
+	from.add_child(layer)
+	var tween := from.create_tween()
+	tween.tween_property(cover, "modulate:a", 1.0, 0.3)
+	tween.tween_callback(from.get_tree().change_scene_to_file.bind(scene))
+
+
+# For the menus: keeps the ground at the bottom of the screen, however tall that is.
+static func rest_camera(camera: Camera2D) -> void:
+	camera.position.y = 1344.0 - camera.get_viewport_rect().size.y / 2.0

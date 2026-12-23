@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://istyrone.github.io/bubu-dudu/"><img src="index.icon.png" width="200" alt="Bubu and Dudu hugging"></a>
+  <a href="https://istyrone.github.io/bubu-dudu/"><img src="icon.png" width="200" alt="Bubu and Dudu hugging"></a>
 </p>
 
 <h1 align="center">Bubu &amp; Dudu</h1>
@@ -9,7 +9,18 @@
   <b><a href="https://istyrone.github.io/bubu-dudu/">▶ Play it in your browser</a></b>
 </p>
 
-Run, jump and punch your way through eight levels, from a sunny meadow to the northern lights. Collect coins, bump the question blocks, look out for Kuku and Febri, and reach the flag for a hug.
+<p align="center">
+  <img src="assets/levels/1.png" width="24%" alt="Sunny Meadow">
+  <img src="assets/levels/2.png" width="24%" alt="Sunset Hills">
+  <img src="assets/levels/3.png" width="24%" alt="Starry Night">
+  <img src="assets/levels/4.png" width="24%" alt="Snowy Peaks">
+  <img src="assets/levels/5.png" width="24%" alt="Maple Woods">
+  <img src="assets/levels/6.png" width="24%" alt="Cherry Blossoms">
+  <img src="assets/levels/7.png" width="24%" alt="Sandy Desert">
+  <img src="assets/levels/8.png" width="24%" alt="Northern Lights">
+</p>
+
+**Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits)
 
 ## Why I made this
 
@@ -17,9 +28,19 @@ My girlfriend and I are big fans of Bubu and Dudu, and we wanted to play a game 
 
 This project is only a showcase of my development and prompt engineering skills. It is free to play, and I am not making any money from it.
 
+## Features
+
+- **Eight levels**, each with its own look, from a sunny meadow to the northern lights
+- **Two playable bears** you can swap at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land
+- **Two enemies**, Kuku and Febri, to jump on or punch
+- Coins, question blocks, a progress bar, and a hug at the end of every level
+- Your best coin score is saved for each level
+- Settings for volume, mute and music
+- Plays in the browser on computers, tablets and phones, with touch buttons that size themselves to the screen
+
 ## Controls
 
-| | Keyboard | iPad and phone |
+| | Keyboard | Touch |
 |---|---|---|
 | Move | A / D or arrow keys | ‹ and › |
 | Jump (hold to go higher) | Space | ↑ |
@@ -30,15 +51,110 @@ This project is only a showcase of my development and prompt engineering skills.
 
 Volume, mute and music are behind the gear on the main menu.
 
-## On a phone or tablet
+## Phones and tablets
 
-The game shows touch buttons and fits itself to the screen. It is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind. Hold the device sideways.
+The game is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind. Hold the device sideways.
 
 - **iPad and iPhone:** open the link in Safari. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS or iOS 15 or newer.
 - **Android:** open the link in Chrome. The game asks for full screen when you press Play.
 
-## About
+## Tech stack
 
-Made with [Godot 4](https://godotengine.org) and AI-assisted development with [Claude Code](https://claude.com/claude-code). This repository holds the finished web version of the game.
+| Part | Technology | What it does here |
+|---|---|---|
+| Game engine | [Godot 4.8](https://godotengine.org) | Scenes, 2D physics, animation, particles, sound and input |
+| Game code | GDScript | All of the gameplay, menus and touch controls |
+| Graphics | Godot's Compatibility renderer (OpenGL / WebGL 2) | Runs on phones and in every modern browser |
+| Shader | Godot shading language | Plants and flags that sway in the wind |
+| Web version | WebAssembly, HTML5 and JavaScript | Godot's single-threaded web export, so it needs no special server settings |
+| World art | SVG written by GDScript | Skies, hills, tiles, plants and buttons are drawn by code and saved as PNG |
+| Character art | Python 3 with Pillow, NumPy and SciPy | Cuts the characters out of GIFs and lines them up as sprite sheets |
+| Local web server | Node.js | One small file for trying the web version, with no packages to install |
+| Tests | GDScript, run by Godot without a window | Checks the rules and plays every level from start to finish |
+| Hosting | GitHub Pages | Serves the `docs` folder |
+| AI-assisted development | [Claude Code](https://claude.com/claude-code) | The game was built by describing, testing and refining it through prompts |
 
-This is an unofficial, non-commercial fan project. The characters and music belong to their respective owners.
+## How it works
+
+- **Movement** is set in tiles and seconds, not in forces. Each bear has a small file with its jump height, time to the top of the jump and speeds, and gravity is worked out from those. Jumps are forgiving: you can press a moment late after leaving a ledge, or a moment early before landing.
+- **Ground** picks its own edges. A level only stores "grass", "soil" or "block", and `ground.gd` chooses the matching picture when the level starts.
+- **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
+- **Level layouts** for 2 to 8 began as short plans in `make_levels.gd`, which built the scenes. They can be edited by hand afterwards, and the tool never overwrites a level that exists.
+- **Any screen shape** is filled by showing more of the world instead of black bars: more sky on an iPad, more to the sides on a phone. Phones also get a closer view.
+- **Touch buttons** are sized in inches rather than pixels, and stay clear of camera cut-outs. Touching the screen brings them up, and pressing a key puts them away.
+
+## Project structure
+
+```text
+bubu-dudu/
+├── assets/               Pictures, tiles and the interface theme
+│   ├── characters/       Sprite sheets
+│   ├── effects/          Particles: hearts, dust, snow, petals
+│   ├── levels/           Pictures for the level screen
+│   ├── tiles/            Ground tiles for each theme
+│   ├── ui/               Buttons, icons and the theme
+│   └── world/            Skies, hills, plants, coin and flag
+├── characters/           Animations, and each bear's speed and jump
+├── scenes/
+│   ├── characters/       Player, Kuku (enemy) and Febri
+│   ├── levels/           Levels 1 to 8
+│   ├── objects/          Coin and flag
+│   └── ui/               Menus, settings, progress bar, touch buttons
+├── scripts/
+│   ├── audio/            Music and sound settings
+│   ├── characters/       Player, enemies and camera
+│   ├── levels/           Level list, scores and ground
+│   ├── objects/          Coin and flag
+│   └── ui/               Menus, counters and touch controls
+├── songs/                Your own music goes here (see its README)
+├── tests/                Automatic checks
+├── tools/                Scripts that make the art, levels and icons
+├── docs/                 The finished web version, served by GitHub Pages
+├── export_presets.cfg    Web export settings
+└── project.godot         Open this in Godot
+```
+
+## Run it yourself
+
+1. Install [Godot 4.8](https://godotengine.org/download).
+2. Clone this repository:
+   ```bash
+   git clone https://github.com/IsTyrone/bubu-dudu.git
+   ```
+3. In Godot, choose **Import**, pick `project.godot`, and press **F5** to play.
+
+**To build the web version,** install the export templates (**Editor → Manage Export Templates**), then run this from the project folder, where `godot` is your Godot program:
+
+```bash
+godot --headless --path . --export-release Web docs/index.html
+node tools/serve.js      # then open http://localhost:8060
+```
+
+**To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for eight.
+
+The music and the original GIFs are not included, so a fresh copy is silent, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
+
+## Tests
+
+Open the project in Godot once first, so it can prepare the pictures. Then, for example:
+
+```bash
+godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
+```
+
+| Test | What it checks |
+|---|---|
+| `test_player` | Walking, running, jumping, falling and swapping bears |
+| `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
+| `test_polish` | Coins, question blocks, particles and the camera |
+| `test_levels` | A robot player finishes all eight levels with both bears; scores and the end screen |
+| `test_menu` | The main menu, by mouse and keyboard |
+| `test_settings` | Volume, mute, songs, saved settings and the progress bar |
+| `test_touch` | Touch buttons, and the fit on iPads and phones (run without `--headless`) |
+| `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
+
+## Credits
+
+This is an unofficial, non-commercial fan project. Bubu, Dudu and the other characters, and the music, belong to their respective owners, and this project is not connected to them.
+
+If you own something used here and would like it credited differently or removed, please [open an issue](https://github.com/IsTyrone/bubu-dudu/issues).

@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/finish.gd" id="1_m504p"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_n8g1v"]
+[ext_resource type="Texture2D" path="res://assets/ui/hug.png" id="3_q7jsg"]
+[ext_resource type="Texture2D" path="res://assets/world/coin.png" id="4_tr3gj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tt12b"]
+bg_color = Color(1, 0.7882353, 0.8509804, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.47843137, 0.12156863, 0.27058825, 1)
+corner_radius_top_left = 60
+corner_radius_top_right = 60
+corner_radius_bottom_right = 60
+corner_radius_bottom_left = 60
+corner_detail = 12
+shadow_color = Color(0.32156864, 0.1882353, 0.11764706, 0.35)
+shadow_size = 16
+shadow_offset = Vector2(0, 6)
+
+[node name="Finish" type="CanvasLayer" unique_id=1105994038]
+layer = 10
+script = ExtResource("1_m504p")
+
+[node name="Shade" type="ColorRect" parent="." unique_id=2135716109]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.32156864, 0.1882353, 0.11764706, 0.45)
+
+[node name="Panel" type="Panel" parent="." unique_id=2091444381]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -660.0
+offset_top = -450.0
+offset_right = 660.0
+offset_bottom = 450.0
+pivot_offset = Vector2(660, 450)
+theme = ExtResource("2_n8g1v")
+theme_override_styles/panel = SubResource("StyleBoxFlat_tt12b")
+
+[node name="Title" type="Label" parent="Panel" unique_id=128942036]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 24.0
+offset_right = 1260.0
+offset_bottom = 174.0
+theme_override_font_sizes/font_size = 100
+theme_override_constants/outline_size = 30
+text = "Level complete!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hug" type="Sprite2D" parent="Panel" unique_id=829613088]
+position = Vector2(380, 520)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("3_q7jsg")
+hframes = 4
+vframes = 2
+
+[node name="Coin" type="TextureRect" parent="Panel" unique_id=1120800372]
+layout_mode = 0
+offset_left = 850.0
+offset_top = 260.0
+offset_right = 970.0
+offset_bottom = 380.0
+texture = ExtResource("4_tr3gj")
+expand_mode = 1
+
+[node name="Coins" type="Label" parent="Panel" unique_id=86622062]
+layout_mode = 0
+offset_left = 985.0
+offset_top = 250.0
+offset_right = 1245.0
+offset_bottom = 390.0
+theme_override_font_sizes/font_size = 84
+theme_override_constants/outline_size = 26
+text = "x 0"
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Panel" unique_id=363343240]
+layout_mode = 0
+offset_left = 800.0
+offset_top = 470.0
+offset_right = 1220.0
+offset_bottom = 594.0
+pivot_offset = Vector2(210, 62)
+theme_override_font_sizes/font_size = 56
+text = "Next level"
+
+[node name="All" type="Button" parent="Panel" unique_id=557602572]
+layout_mode = 0
+offset_left = 800.0
+offset_top = 630.0
+offset_right = 1220.0
+offset_bottom = 754.0
+pivot_offset = Vector2(210, 62)
+theme_override_font_sizes/font_size = 56
+text = "All levels"
