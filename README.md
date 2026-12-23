@@ -20,7 +20,7 @@
   <img src="assets/levels/8.png" width="24%" alt="Northern Lights">
 </p>
 
-**Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits) · [License](#license)
+**Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [System requirements](#system-requirements) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits) · [License](#license)
 
 ## Why I made this
 
@@ -55,8 +55,36 @@ Volume, mute and music are behind the gear on the main menu.
 
 The game is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind. Hold the device sideways.
 
-- **iPad and iPhone:** open the link in Safari. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS or iOS 15 or newer.
+- **iPad and iPhone:** open the link in Safari. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS or iOS 16.4 or newer.
 - **Android:** open the link in Chrome. The game asks for full screen when you press Play.
+
+## System requirements
+
+The game runs in the browser, so there is nothing to install. The first visit downloads up to 55 MB.
+
+**Phones and tablets**
+
+| | Minimum | Recommended |
+|---|---|---|
+| iPhone and iPad | iOS or iPadOS 16.4 (iPhone 8, iPad 5th generation or newer) | The latest iOS or iPadOS |
+| Android | Android 7.0 with Chrome 95 | Android 9 or newer with the latest Chrome |
+| Memory | 2 GB | 4 GB |
+| Graphics | OpenGL ES 3.0 | OpenGL ES 3.2 |
+
+**Windows PC and Mac**
+
+| | Windows PC | Mac |
+|---|---|---|
+| System, minimum | Windows 10 | macOS 11 Big Sur |
+| System, recommended | Windows 11 | macOS 14 Sonoma or newer |
+| Processor | 64-bit Intel or AMD with SSE4.2, or ARM | Intel or Apple silicon |
+| Memory | 4 GB, 8 GB recommended | 4 GB, 8 GB recommended |
+| Graphics | Built-in graphics with WebGL 2 | Built-in graphics with WebGL 2 |
+| Browser | Chrome or Edge 95, Firefox 100, or newer | Safari 16.4, Chrome or Edge 95, Firefox 100, or newer |
+
+Memory, graphics and system versions follow [Godot's own requirements](https://docs.godotengine.org/en/latest/about/system_requirements.html). Browser versions are the oldest that support the WebAssembly features the game uses.
+
+To open the project in the Godot editor, the same computers work, but an Apple silicon Mac needs macOS 13.
 
 ## Tech stack
 
