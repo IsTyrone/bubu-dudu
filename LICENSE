@@ -1,0 +1,34 @@
+Copyright (c) 2026 IsTyrone (https://github.com/IsTyrone). All rights reserved.
+
+Original project: https://github.com/IsTyrone/bubu-dudu
+
+This covers the original work in this project: the game code, level designs,
+tools, tests, written text, and the world and interface art made for it
+("the Work").
+
+You may:
+  - play the game;
+  - read the code, and download and run it privately to learn from it;
+  - share links to the game or to this repository;
+  - quote short parts of the code, if you credit IsTyrone and link to the
+    original project.
+
+Without written permission from IsTyrone, you may not:
+  - claim the Work, or a changed version of it, as your own;
+  - publish, re-upload or redistribute the Work, or a changed version of it;
+  - sell the Work or use it to make money;
+  - remove or change this notice or the credits to IsTyrone.
+
+Nothing here limits rights you have by law, or the rights the GitHub Terms of
+Service give GitHub users, such as viewing and forking on GitHub.
+
+NOT COVERED: IsTyrone does not claim to own these, and gives no permission for
+them. They belong to their respective owners:
+  - the characters Bubu, Dudu, Kuku and Febri, and the character pictures and
+    animations made from existing GIFs, including where they appear in icons;
+  - the music;
+  - the Godot Engine, included in the web version under the MIT license
+    (https://godotengine.org/license).
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT IS
+ISTYRONE LIABLE FOR ANY CLAIM OR DAMAGES ARISING FROM THE WORK OR ITS USE.

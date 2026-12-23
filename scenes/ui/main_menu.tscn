@@ -417,6 +417,24 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_qw82i")
 theme_override_styles/focus = SubResource("StyleBoxFlat_1468l")
 text = "Play"
 
+[node name="Credit" type="Label" parent="Ui" unique_id=1530274816]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -100.0
+offset_right = 400.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(1, 0.9647059, 0.8392157, 1)
+theme_override_colors/font_outline_color = Color(0.47843137, 0.12156863, 0.27058825, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 38
+text = "Game made by IsTyrone"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Settings" type="Button" parent="Ui" unique_id=483620435]
 anchors_preset = 1
 anchor_left = 1.0

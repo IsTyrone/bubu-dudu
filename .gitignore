@@ -19,3 +19,7 @@ __pycache__/
 
 # Notes and recordings, only for this computer
 bugs/
+
+# Session notes, only for this computer
+HANDOFFS/
+handoff_*.md

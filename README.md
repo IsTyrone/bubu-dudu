@@ -20,7 +20,7 @@
   <img src="assets/levels/8.png" width="24%" alt="Northern Lights">
 </p>
 
-**Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits)
+**Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits) · [License](#license)
 
 ## Why I made this
 
@@ -155,6 +155,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 
 ## Credits
 
+Game design, development and prompt engineering by **[IsTyrone](https://github.com/IsTyrone)**, built with Claude Code.
+
 This is an unofficial, non-commercial fan project. Bubu, Dudu and the other characters, and the music, belong to their respective owners, and this project is not connected to them.
 
 If you own something used here and would like it credited differently or removed, please [open an issue](https://github.com/IsTyrone/bubu-dudu/issues).
+
+## License
+
+© 2026 IsTyrone. All rights reserved. You are welcome to play the game, read the code and run it privately to learn from it. Please do not re-upload it, sell it or present it as your own. The full terms, and what they do not cover, are in [LICENSE](LICENSE).
