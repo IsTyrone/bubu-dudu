@@ -147,7 +147,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_player` | Walking, running, jumping, falling and swapping bears |
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
-| `test_levels` | A robot player finishes all eight levels with both bears; scores and the end screen |
+| `test_levels` | A robot player finishes all eight levels with both bears; reaching the blocks, scores and the end screen |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings and the progress bar |
 | `test_touch` | Touch buttons, and the fit on iPads and phones (run without `--headless`) |

@@ -9,5 +9,5 @@ frames = ExtResource("1_fdpmh")
 walk_speed = 5.5
 run_speed = 8.5
 accel = 18.0
-jump_height = 3.75
+jump_height = 4.25
 fall_multiplier = 1.7

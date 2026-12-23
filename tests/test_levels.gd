@@ -10,6 +10,8 @@ func _initialize() -> void:
 	var only := OS.get_cmdline_user_args()
 	Levels.save_path = "user://test_progress_%s.cfg" % ("all" if only.is_empty() else only[0]) # never the real scores
 	DirAccess.remove_absolute(Levels.save_path)
+	if only.is_empty() or int(only[0]) == 5:
+		await climb()
 	for i in Levels.LIST.size():
 		if only.is_empty() or int(only[0]) == i + 1:
 			await play_level(i)
@@ -50,6 +52,23 @@ func play_level(index: int) -> void:
 		await ticks(130)
 		check(level.has_node("Finish"), "%s: the hug appears" % title)
 		check(Levels.best(index) >= level.get_node("Hud").coins, "%s: the coins are saved" % title)
+
+
+# Both bears can jump from the ground onto the first blocks of Maple Woods, which are as high as blocks get.
+func climb() -> void:
+	for bear in 2:
+		await open(Levels.LIST[4].scene)
+		var player: Player = current_scene.get_node("Player")
+		player._use_character(bear)
+		player.position = Vector2(4.3, 12) * 96.0
+		await ticks(10)
+		Input.action_press("jump")
+		await ticks(12)
+		Input.action_press("move_right")
+		await ticks(25)
+		release()
+		await ticks(40)
+		check(player.is_on_floor() and absf(player.position.y - 8 * 96.0) < 3.0, "%s can jump onto the blocks (feet at row %.2f)" % [["Bubu", "Dudu"][bear], player.position.y / 96.0])
 
 
 # Runs right, jumping at gaps and walls, until the flag, a fall or 40 seconds. Returns the seconds it took.
