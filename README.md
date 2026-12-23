@@ -11,6 +11,12 @@
 
 Run, jump and punch your way through eight levels, from a sunny meadow to the northern lights. Collect coins, bump the question blocks, look out for Kuku and Febri, and reach the flag for a hug.
 
+## Why I made this
+
+My girlfriend and I are big fans of Bubu and Dudu, and we wanted to play a game about them. There are only a few on the internet, and most are either paid or not as well developed, so I made one for us.
+
+This project is only a showcase of my development and prompt engineering skills. It is free to play, and I am not making any money from it.
+
 ## Controls
 
 | | Keyboard | iPad and phone |
@@ -24,12 +30,15 @@ Run, jump and punch your way through eight levels, from a sunny meadow to the no
 
 Volume, mute and music are behind the gear on the main menu.
 
-## On an iPad
+## On a phone or tablet
 
-Open the link in Safari and hold the iPad sideways. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS 15 or newer.
+The game shows touch buttons and fits itself to the screen. It is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind. Hold the device sideways.
+
+- **iPad and iPhone:** open the link in Safari. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS or iOS 15 or newer.
+- **Android:** open the link in Chrome. The game asks for full screen when you press Play.
 
 ## About
 
-Made with [Godot 4](https://godotengine.org). This repository holds the finished web version of the game.
+Made with [Godot 4](https://godotengine.org) and AI-assisted development with [Claude Code](https://claude.com/claude-code). This repository holds the finished web version of the game.
 
 This is an unofficial, non-commercial fan project. The characters and music belong to their respective owners.
