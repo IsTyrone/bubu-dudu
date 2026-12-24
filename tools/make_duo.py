@@ -2,7 +2,7 @@
 
     tools\\python\\venv\\Scripts\\python.exe tools\\make_duo.py
 
-Then run tools/update_frames.gd. The two GIFs only show the pair running and are smaller and duller than the others, so
+It also draws menu_ride.png, for the main menu. Then run tools/update_frames.gd. The two GIFs only show the pair running and are smaller and duller than the others, so
 every frame is cleaned first: each area gets one flat colour, the same as in the pictures of the bears on their own.
 The angry brows and tears are the ones from dudu_fight, bubu_fight and dudu_hurt, moved onto the faces of the pair.
 """
@@ -317,6 +317,25 @@ def make(who):
         print(who, name, len(frames), "frames")
 
 
+def menu():
+    """The same ride, large, for the main menu: eight frames in two rows. They stay where the artist put them."""
+    pair = PAIRS["duo"]
+    height = 740
+    with Pool(4) as pool:
+        # the outline is as thick as in christmas_ride.png, which has the menu's place at Christmas
+        cuts = pool.starmap(clean, [(pair["gif"], f, pair["mirror"], 8.5, pair["spot"]) for f in pair["run"]])
+    boxes = np.array([box(c) for c in cuts])
+    left, top, right, bottom = *(boxes[:, :2].min(axis=0) - 8), *(boxes[:, 2:].max(axis=0) + 8)
+    width = round(height * (right - left) / (bottom - top))
+    picture = Image.new("RGBA", (width * 4, height * 2))
+    for i, cut in enumerate(cuts):
+        small = cut.convert("RGBa").crop((left, top, right, bottom)).resize((width, height), Image.LANCZOS).convert("RGBA")
+        picture.paste(small, (i % 4 * width, i // 4 * height))
+    picture.save(ROOT / "assets" / "characters" / "menu_ride.png")
+    print("menu", picture.size)
+
+
 if __name__ == "__main__":
     for name in PAIRS:
         make(name)
+    menu()

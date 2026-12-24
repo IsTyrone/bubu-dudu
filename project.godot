@@ -22,6 +22,7 @@ boot_splash/image="res://assets/ui/loading.png"
 Music="*res://scripts/audio/music.gd"
 Touch="*res://scenes/ui/touch.tscn"
 Christmas="*res://scripts/ui/christmas.gd"
+LightMode="*res://scripts/ui/light_mode.gd"
 
 [display]
 

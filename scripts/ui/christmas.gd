@@ -35,8 +35,8 @@ func _decorate(scene: Node) -> void:
 	if scene.has_node("Goal"):
 		var tree := _picture("res://assets/world/christmas_tree.png", scene.get_node("Goal"), Vector2(-190, 6)) # the level ends just after the flag
 		tree.z_index = -1
-	if scene.has_node("Bubu"): # the main menu
-		_piggyback(scene)
+	if scene.has_node("Ride"): # the main menu
+		_dress_ride(scene)
 
 
 # Hats for Bubu and Dudu, and the Christmas pictures for the two together. Works on copies, so the originals stay as they are.
@@ -45,6 +45,8 @@ func _dress(player: Player) -> void:
 	duo.frames = load("res://characters/duoxmas_frames.tres")
 	player.characters = player.characters.duplicate()
 	player.characters[2] = duo
+	if player.current == 2: # still together from the level before
+		player._use_character(2)
 	player.sprite.add_child(SantaHat.new())
 
 
@@ -79,23 +81,20 @@ func _cover_in_snow(scene: Node) -> void:
 		scene.get_node("Ground").tile_set = load("res://assets/tiles/tileset_snow.tres")
 
 
-# Bubu rides on Dudu instead of standing beside him.
-func _piggyback(scene: Node) -> void:
-	scene.get_node("Bubu").hide()
-	scene.get_node("Dudu").hide()
-	var ride := _picture("res://assets/characters/christmas_ride.png", scene, Vector2(645, 1176), 4)
-	var hearts: Node2D = scene.get_node("Hearts")
-	hearts.position.y = 470.0 # rise from behind Bubu, not over the face
-	hearts.restart()
-	scene.move_child(ride, hearts.get_index() + 1)
-	ride.create_tween().set_loops().tween_callback(func() -> void: ride.frame = (ride.frame + 1) % 4).set_delay(0.2)
+# The piggyback with a hat and a cape.
+func _dress_ride(menu: Node) -> void:
+	var ride: Sprite2D = menu.get_node("Ride")
+	ride.frame = 0
+	ride.texture = load("res://assets/characters/christmas_ride.png")
+	ride.vframes = 1
+	ride.offset.y = -ride.texture.get_height() / 2.0
+	menu.ride_speed = 5.0
 
 
 # Stands on the given spot.
-func _picture(path: String, parent: Node, feet: Vector2, frames := 1) -> Sprite2D:
+func _picture(path: String, parent: Node, feet: Vector2) -> Sprite2D:
 	var picture := Sprite2D.new()
 	picture.texture = load(path)
-	picture.hframes = frames
 	picture.position = feet
 	picture.offset.y = -picture.texture.get_height() / 2.0
 	parent.add_child(picture)

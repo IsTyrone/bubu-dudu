@@ -70,9 +70,6 @@ ANIMATIONS = {
     "dudu_hurt": [pose("dudu_cry.gif", f, lift=-10) for f in range(3)],  # lowered so the puddle lies on the ground
 }
 
-# Double-size pictures for the main menu, in two rows of five so they stay small enough for phones.
-BIG = {"menu_bubu": ANIMATIONS["bubu_idle"], "menu_dudu": ANIMATIONS["dudu_idle"]}
-
 
 def remove_scenery(image):
     """Finds Kuku by his colours, then draws a fresh outline around them, because the room is as dark as his own outline."""
@@ -228,11 +225,10 @@ def main():
             cache.update({(gif, i): c for i, c in enumerate(cuts)})
             steady[gif] = float(np.median([foot_centre(c) for c in cuts])), max(box(c)[3] for c in cuts)
 
-    for name, poses in (ANIMATIONS | BIG).items():
+    for name, poses in ANIMATIONS.items():
         if not name.startswith(only):
             continue
-        size, columns = (FRAME * 2, 5) if name in BIG else (FRAME, len(poses))
-        strip = Image.new("RGBA", (size * columns, size * (len(poses) // columns)))
+        strip = Image.new("RGBA", (FRAME * len(poses), FRAME))
         for i, p in enumerate(poses):
             key = p["gif"], p["frame"]
             if key not in cache:
@@ -253,13 +249,13 @@ def main():
             m2 = (m[0] / 2, m[1] / 2, m[2], m[3] / 2, m[4] / 2, m[5])
             # Premultiplied alpha keeps edges clean while resizing.
             frame = cut.convert("RGBa").transform((FRAME * 2, FRAME * 2), Image.AFFINE, m2, Image.BILINEAR)
-            frame = frame.resize((size, size), Image.LANCZOS).convert("RGBA")
+            frame = frame.resize((FRAME, FRAME), Image.LANCZOS).convert("RGBA")
             b = box(frame)
-            if b[0] < 1 or b[1] < 1 or b[2] > size - 1 or b[3] > size - 1:
+            if b[0] < 1 or b[1] < 1 or b[2] > FRAME - 1 or b[3] > FRAME - 1:
                 print(f"  warning: {name} frame {i} touches the edge {b}")
-            strip.paste(frame, (i % columns * size, i // columns * size))
+            strip.paste(frame, (i * FRAME, 0))
         strip.save(ROOT / "assets" / "characters" / f"{name}.png")
-        print(name, len(poses), "frames, first frame box", box(strip.crop((0, 0, size, size))))
+        print(name, len(poses), "frames, first frame box", box(strip.crop((0, 0, FRAME, FRAME))))
 
 
 if __name__ == "__main__":

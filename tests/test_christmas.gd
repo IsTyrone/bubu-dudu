@@ -45,8 +45,15 @@ func _initialize() -> void:
 	check(current_scene.get_node("Player").characters[2].frames.resource_path.contains("duo_"), "and the normal pictures outside the season")
 	christmas.on = true
 
+	Player.chosen = 2
+	await open(Levels.LIST[0].scene)
+	check(current_scene.get_node("Player").sprite.sprite_frames.resource_path.contains("duoxmas"), "starting a level together also shows the Christmas pictures")
+	Player.chosen = 0
 	await open(Levels.MENU)
-	check(not current_scene.get_node("Bubu").visible and current_scene.has_node("Christmas/Snow"), "the main menu shows the piggyback and snow")
+	check(current_scene.get_node("Ride").texture.resource_path.contains("christmas") and current_scene.has_node("Christmas/Snow"), "the main menu shows the Christmas piggyback and snow")
+	christmas.on = false
+	await open(Levels.MENU)
+	check(current_scene.get_node("Ride").texture.resource_path.contains("menu_ride"), "and the normal piggyback outside the season")
 	print("FAILED: %d" % failed if failed else "ALL PASSED")
 	quit(1 if failed else 0)
 

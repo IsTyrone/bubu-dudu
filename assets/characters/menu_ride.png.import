@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d31ym61cslku"
-path="res://.godot/imported/menu_bubu.png-82ba561f05ed7b12c7582483dbfe2c5a.ctex"
+uid="uid://brvleedo1qpm8"
+path="res://.godot/imported/menu_ride.png-ccc478907b6875569196a62da3911a5f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/menu_bubu.png"
-dest_files=["res://.godot/imported/menu_bubu.png-82ba561f05ed7b12c7582483dbfe2c5a.ctex"]
+source_file="res://assets/characters/menu_ride.png"
+dest_files=["res://.godot/imported/menu_ride.png-ccc478907b6875569196a62da3911a5f.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

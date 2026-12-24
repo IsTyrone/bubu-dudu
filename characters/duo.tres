@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("2_d04wx")
 frames = ExtResource("1_fdpmh")
+can_punch = false
 walk_speed = 6.0
 run_speed = 9.5
 accel = 22.0

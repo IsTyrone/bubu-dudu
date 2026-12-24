@@ -4,6 +4,7 @@ extends Node2D
 const SETTINGS := preload("res://scenes/ui/settings.tscn")
 
 var time := 0.0
+var ride_speed := 12.0 # pictures per second
 
 @onready var play: Button = $Ui/Play
 @onready var gear: Button = $Ui/Settings
@@ -33,7 +34,6 @@ func _on_settings_closed() -> void:
 func _process(delta: float) -> void:
 	Levels.rest_camera($Camera)
 	time += delta
-	$Bubu.frame = int(time * 14.0) % 10
-	$Dudu.frame = int(time * 10.0) % 10
+	$Ride.frame = int(time * ride_speed) % ($Ride.hframes * $Ride.vframes)
 	var size := 1.08 if play.is_hovered() else 1.0 + 0.025 * sin(time * 3.5)
 	play.scale = play.scale.lerp(Vector2(size, size), 1.0 - exp(-14.0 * delta))

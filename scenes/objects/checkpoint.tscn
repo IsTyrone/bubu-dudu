@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/world/flag.png" id="2"]
 [ext_resource type="Shader" path="res://assets/world/sway.gdshader" id="3"]
 [ext_resource type="Texture2D" path="res://assets/effects/heart.png" id="4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/checkpoint.wav" id="snd_checkpoint"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(60, 900)
@@ -48,3 +49,7 @@ initial_velocity_max = 260.0
 scale_amount_min = 0.15
 scale_amount_max = 0.32
 color_ramp = SubResource("fade")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_checkpoint")
+volume_db = -6.0

@@ -36,6 +36,7 @@ func _collect() -> void:
 	set_process(false)
 	get_tree().call_group("hud", "add_coin")
 	$Sparkles.restart()
+	$Sound.play()
 	sprite.scale = size
 	var tween := create_tween().set_parallel()
 	tween.tween_property(sprite, "scale", size * 1.6, 0.18).set_ease(Tween.EASE_OUT)

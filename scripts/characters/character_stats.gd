@@ -4,6 +4,7 @@ extends Resource
 # Distances are in tiles (96 px).
 
 @export var frames: SpriteFrames
+@export var can_punch := true
 @export var walk_speed := 6.0
 @export var run_speed := 9.5
 @export var accel := 22.0

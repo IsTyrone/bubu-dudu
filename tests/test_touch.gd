@@ -9,6 +9,7 @@ var touch: CanvasLayer
 func _initialize() -> void:
 	await ticks(5)
 	touch = root.get_node("Touch")
+	touch.pause_when_away = false
 	check(not touch.on, "a PC starts with the keyboard")
 	change_scene_to_file(Levels.LIST[0].scene)
 	await ticks(20)
@@ -59,6 +60,9 @@ func _initialize() -> void:
 	check(player.current == 1, "Swap changes the bear")
 	await tap("Punch")
 	check(player.fight > 0.0, "Punch punches")
+	await ticks(60)
+	await tap("Swap")
+	check(player.current == 2 and not touch.get_node("Punch").visible, "no punch button for the two together")
 	finger("Right", true)
 	await ticks(3)
 	finger("Pause", true, 1)

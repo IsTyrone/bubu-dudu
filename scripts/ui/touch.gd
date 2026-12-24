@@ -15,6 +15,8 @@ const BIGGEST := 180.0 # game pixels, so they stay on the soil and don't cover t
 
 var on := false # true when playing by touch
 var playing := false # in a level, not in a menu
+var pause_when_away := true # off in tests, where the window often isn't in front
+var page_hidden: JavaScriptObject # keeps the callback alive
 
 @onready var hint: Label = $TurnHint
 
@@ -23,7 +25,29 @@ func _ready() -> void:
 	on = OS.has_feature("web") and _ask("navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches")
 	$Run.pressed.connect(func() -> void: _set_run(not Input.is_action_pressed("run")))
 	get_window().size_changed.connect(fit)
+	if OS.has_feature("web"):
+		page_hidden = JavaScriptBridge.create_callback(_on_page_hidden)
+		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", page_hidden)
 	fit()
+
+
+# Switching to another app or window pauses the level.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and pause_when_away:
+		_leave()
+
+
+# A phone that shows another app or tab doesn't always tell the game, but it does hide the page. The music stops until it is back.
+func _on_page_hidden(_event: Array) -> void:
+	Music.stream_paused = JavaScriptBridge.eval("document.hidden")
+	if Music.stream_paused:
+		_leave()
+
+
+func _leave() -> void:
+	var scene := get_tree().current_scene if is_inside_tree() else null
+	if scene and scene.has_node("Player"):
+		scene.get_node("Hud").pause()
 
 
 # A real key or a touch decides, so an iPad with a keyboard works both ways.
@@ -51,6 +75,7 @@ func _process(_delta: float) -> void:
 		if button is TouchScreenButton:
 			button.visible = playing and not player.done and not get_tree().paused
 	if playing:
+		$Punch.visible = $Punch.visible and player.characters[player.current].can_punch
 		scene.get_node("Hud/Help").visible = not on
 		scene.get_node("Hud/Pause").visible = not on
 

@@ -15,6 +15,8 @@ const STOMP_BOUNCE := 0.85 # share of a full jump's speed, when jump is held
 const LEAN := 7.0 # degrees at full speed
 const HARD_LANDING := 5.0 # tiles fallen before the screen shakes
 
+static var chosen := 0 # kept from level to level
+
 @export var characters: Array[CharacterStats]
 
 var current := 0
@@ -38,7 +40,7 @@ var peak := 0.0 # highest point of the current jump
 
 
 func _ready() -> void:
-	_use_character(0)
+	_use_character(chosen)
 	peak = position.y
 	camera.snap()
 
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 		can_cut = true
 		_squash_to(Vector2(0.85, 1.2), 0.24)
 		$JumpDust.restart()
+		$JumpSound.play()
 	if velocity.y >= 0.0:
 		can_cut = false
 	elif can_cut and not Input.is_action_pressed("jump"):
@@ -93,10 +96,11 @@ func _physics_process(delta: float) -> void:
 
 	if can_act and Input.is_action_just_pressed("swap"):
 		_use_character((current + 1) % characters.size())
+		chosen = current
 		_squash_to(Vector2(0.55, 0.55), 0.34)
 		$SwapHearts.restart()
 		$SwapSparkles.restart()
-	if can_act and punching == 0.0 and Input.is_action_just_pressed("punch"):
+	if can_act and characters[current].can_punch and punching == 0.0 and Input.is_action_just_pressed("punch"):
 		punching = PUNCH_TIME
 		fight = FIGHT_TIME
 		sprite.play("fight")
@@ -115,6 +119,7 @@ func respawn() -> void:
 	buffer = 0.0
 	hurt = HURT_TIME
 	safe = SAFE_TIME
+	$HurtSound.play()
 	peak = position.y
 	reset_physics_interpolation()
 	camera.snap()
@@ -127,6 +132,7 @@ func _punch() -> void:
 		var to := enemy.global_position - global_position
 		if to.x * facing > -10.0 and to.x * facing < PUNCH_REACH and absf(to.y) < 80.0:
 			enemy.knock_out(facing)
+			$HitSound.play()
 			camera.shake(0.6)
 
 
@@ -139,6 +145,7 @@ func stomp() -> void:
 	peak = position.y
 	_squash_to(Vector2(0.85, 1.2), 0.24)
 	$LandDust.restart()
+	$HitSound.play()
 
 
 # Called by an enemy that hit the player.
@@ -149,6 +156,7 @@ func knock_back(dir: float) -> void:
 	hurt = HURT_TIME
 	punching = 0.0
 	safe = SAFE_TIME
+	$HurtSound.play()
 	camera.shake(0.7)
 
 

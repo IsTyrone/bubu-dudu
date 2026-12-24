@@ -87,6 +87,16 @@ func _run() -> void:
 		check(await bot(), "%s can finish the course (reached tile %.1f)" % [["Bubu", "Dudu", "Both together"][who], p.position.x / TILE])
 		release()
 
+	await place(2)
+	while p.current != 2:
+		await tap("swap")
+	await ticks(30)
+	Input.action_press("punch")
+	await ticks(3)
+	Input.action_release("punch")
+	check(p.punching == 0.0 and p.fight == 0.0, "the two together can't punch")
+	check(Player.chosen == 2, "the choice is kept for the next level")
+	Player.chosen = 0
 	print("FAILED: %d" % failed if failed else "ALL PASSED")
 	quit(1 if failed else 0)
 

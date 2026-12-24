@@ -10,18 +10,18 @@ var bump: Tween
 
 
 func _ready() -> void:
-	$Pause.pressed.connect(_pause)
+	$Pause.pressed.connect(pause)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Levels.fade_to(owner, Levels.SELECT)
 	elif event.is_action_pressed("pause"):
-		_pause()
+		pause()
 
 
 # Stops the level and opens the settings on top. Not after the flag, or while the screen is fading.
-func _pause() -> void:
+func pause() -> void:
 	if get_tree().paused or owner.has_node("Fade") or owner.get_node("Player").done:
 		return
 	var settings := SETTINGS.instantiate()

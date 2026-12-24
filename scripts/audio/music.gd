@@ -4,6 +4,8 @@ extends AudioStreamPlayer
 
 const FOLDER := "res://songs/"
 const DEFAULT := "default.wav"
+const CHRISTMAS := "chikumpao_jingle_all_the_way.wav" # plays in the season, until the player picks a song
+const Season := preload("res://scripts/ui/christmas.gd")
 # How loud each song is, from tools/song_loudness.py. The game turns them all to the same level.
 # shortcut: a song that isn't listed plays as it is; run the tool and add it here.
 const LOUDNESS := {"chikumpao_jingle_all_the_way.wav": -16.4, "default.wav": -12.7, "dudu_lullaby.wav": -17.1, "jingalala.wav": -17.2, "wo_de_xiao_bubu.wav": -17.6}
@@ -12,6 +14,8 @@ const EVEN := -14.0 # low enough that the quiet songs can be turned up without d
 var save_path := "user://settings.cfg" # tests use another file
 var songs: Array[String] = []
 var song := DEFAULT
+var picked := false # the player chose this song
+var christmas := Season.is_season(Time.get_date_dict_from_system())
 var volume := 0.7 # 0 to 1
 var muted := false
 
@@ -31,6 +35,9 @@ func load_settings() -> void:
 	volume = clampf(file.get_value("sound", "volume", 0.7), 0.0, 1.0)
 	muted = file.get_value("sound", "muted", false)
 	song = file.get_value("sound", "song", DEFAULT)
+	picked = file.get_value("sound", "picked", song != DEFAULT) # older settings don't say
+	if not picked:
+		song = CHRISTMAS if christmas and CHRISTMAS in songs else DEFAULT
 	if song not in songs: # it was removed from the folder
 		song = DEFAULT if DEFAULT in songs or songs.is_empty() else songs[0]
 	_apply()
@@ -57,6 +64,7 @@ func set_muted(value: bool) -> void:
 func change_song(step: int) -> void:
 	if songs.is_empty():
 		return
+	picked = true
 	song = songs[posmod(songs.find(song) + step, songs.size())]
 	_start()
 	_save()
@@ -79,5 +87,6 @@ func _save() -> void:
 	file.set_value("sound", "volume", volume)
 	file.set_value("sound", "muted", muted)
 	file.set_value("sound", "song", song)
+	file.set_value("sound", "picked", picked)
 	if file.save(save_path) != OK:
 		push_warning("could not save the settings")

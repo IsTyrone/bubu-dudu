@@ -10,6 +10,9 @@
 [ext_resource type="Texture2D" path="res://assets/effects/puff.png" id="7_y4r1p"]
 [ext_resource type="Texture2D" path="res://assets/effects/heart.png" id="8_d2wvv"]
 [ext_resource type="Texture2D" path="res://assets/effects/sparkle.png" id="9_3v2ag"]
+[ext_resource type="AudioStream" path="res://assets/sounds/jump.wav" id="snd_jump"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hit.wav" id="snd_hit"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hurt.wav" id="snd_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y4r1p"]
 size = Vector2(60, 108)
@@ -169,3 +172,15 @@ scale_amount_min = 0.36
 scale_amount_max = 0.6
 scale_amount_curve = SubResource("Curve_i4ail")
 color_ramp = SubResource("Gradient_a38lo")
+
+[node name="JumpSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_jump")
+volume_db = -6.0
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_hit")
+volume_db = -6.0
+
+[node name="HurtSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_hurt")
+volume_db = -6.0
