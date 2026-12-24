@@ -1,5 +1,5 @@
 extends SceneTree
-# Loads the strips in assets/characters/ into bubu_frames.tres, dudu_frames.tres, kuku_frames.tres and febri_frames.tres.
+# Loads the strips in assets/characters/ into characters/bubu_frames.tres and the same for everyone in SPEEDS.
 # Changes nothing else, so it is safe to re-run after adding a GIF:
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --headless --path . --import
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/update_frames.gd
@@ -9,6 +9,8 @@ const SPEEDS := {
 	"bubu": {idle = 14.0, walk = 12.0, run = 10.0, jump = 1.0, fall = 8.0, hurt = 9.0, fight = 11.0},
 	"dudu": {idle = 10.0, walk = 9.0, run = 14.0, jump = 1.0, fall = 8.0, hurt = 10.0, fight = 11.0},
 	"kuku": {walk = 10.0, punch = 8.0},
+	"duo": {idle = 8.0, run = 16.0, jump = 1.0, fall = 8.0, hurt = 9.0, fight = 11.0},
+	"duoxmas": {idle = 8.0, run = 12.0, jump = 1.0, fall = 8.0, hurt = 9.0, fight = 11.0},
 	"febri": {walk = 14.0, fart = 8.0},
 }
 

@@ -1,6 +1,6 @@
 class_name CharacterStats
 extends Resource
-# One of these per character: open characters/bubu.tres or dudu.tres in the Inspector to tune.
+# One of these per character: open characters/bubu.tres, dudu.tres or duo.tres (both together) in the Inspector to tune.
 # Distances are in tiles (96 px).
 
 @export var frames: SpriteFrames

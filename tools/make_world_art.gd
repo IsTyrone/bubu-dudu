@@ -49,6 +49,7 @@ func _init() -> void:
 	_mountains()
 	_hills()
 	_flag()
+	_christmas_tree()
 	_other_skies()
 	for look: Array in [["_snow", SNOW], ["_autumn", AUTUMN], ["_blossom", BLOSSOM], ["_desert", DESERT]]:
 		theme = look[0]
@@ -222,6 +223,22 @@ func _flag() -> void:
 	s += '<circle cx="66" cy="22" r="16" fill="%s" stroke="#6e3d12" stroke-width="5"/><circle cx="61" cy="17" r="4.5" fill="#ffffff"/>' % _down("#ffe873", "#ee9a12", 6, 38)
 	_save("world/flag", 240, 340, s)
 	_save("effects/snow", 32, 32, '<circle cx="16" cy="16" r="13" fill="#ffffff"/>')
+
+
+func _christmas_tree() -> void:
+	# Beside the flag at Christmas. Stands on the bottom edge of its picture.
+	var s := '<rect x="128" y="350" width="44" height="66" fill="%s" stroke="#5c3317" stroke-width="7"/>' % _across("#b87a45", "#8a5531", 128, 172, 1, 1)
+	for tier: Array in [[384, 128, 200], [290, 104, 130], [200, 78, 56]]: # bottom, half width, top
+		var y: int = tier[0]
+		var w: int = tier[1]
+		s += '<path d="M150 %d Q%d %d %d %d Q%d %d %d %d Q150 %d %d %d Q%d %d %d %d Q%d %d 150 %d Z" fill="%s" stroke="#1f5230" stroke-width="7" stroke-linejoin="round"/>' % [
+			tier[2], 150 - w * 0.35, y - 60, 150 - w, y - 14, 150 - w * 0.75, y + 10, 150 - w * 0.5, y - 4, y + 16, 150 + w * 0.5, y - 4,
+			150 + w * 0.75, y + 10, 150 + w, y - 14, 150 + w * 0.35, y - 60, tier[2], _down("#6fcf6a", "#2f8a4a", tier[2], y)]
+		s += '<path d="M%d %d Q150 %d %d %d" fill="none" stroke="#ffe169" stroke-width="7" stroke-linecap="round"/>' % [150 - w * 0.55, y - 42, y - 8, 150 + w * 0.55, y - 46]
+	for ball: Array in [[96, 352, "#ff5c66"], [150, 340, "#6cc4ff"], [206, 350, "#ff9cc8"], [112, 262, "#ffd35c"], [182, 266, "#ff5c66"], [134, 178, "#ff9cc8"], [166, 160, "#6cc4ff"]]:
+		s += _oval(ball[0], ball[1], 13, 13, "#4a201c") + _oval(ball[0], ball[1], 9.5, 9.5, ball[2]) + _oval(ball[0] - 3, ball[1] - 3, 2.8, 2.8, "#ffffff")
+	s += '<path d="M150 10 L161 37 L190 39 L168 58 L175 86 L150 71 L125 86 L132 58 L110 39 L139 37 Z" fill="%s" stroke="#a85f0c" stroke-width="6" stroke-linejoin="round"/>' % _down("#fff0a0", "#f9b52b", 10, 86)
+	_save("world/christmas_tree", 300, 416, s)
 
 
 # ---------------------------------------------------------------- background

@@ -31,11 +31,12 @@ This project is only a showcase of my development and prompt engineering skills.
 ## Features
 
 - **Eight levels**, each with its own look, from a sunny meadow to the northern lights
-- **Two playable bears** you can swap at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land
+- **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
 - **Two enemies**, Kuku and Febri, to jump on or punch
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
 - Settings for volume, mute and music
+- **Christmas decorations** from December 1 to January 6: Santa hats and capes, snow, blinking lights, a tree at every flag and a snowy main menu
 - Plays in the browser on computers, tablets and phones, with touch buttons that size themselves to the screen
 
 ## Controls
@@ -46,7 +47,7 @@ This project is only a showcase of my development and prompt engineering skills.
 | Jump (hold to go higher) | Space | ↑ |
 | Run | hold Shift | » (tap for on or off) |
 | Punch | F | glove |
-| Swap between Bubu and Dudu | E | ⇄ |
+| Swap: Bubu, Dudu, both together | E | ⇄ |
 | Back to the levels | Esc | four squares |
 
 Volume, mute and music are behind the gear on the main menu.
@@ -60,7 +61,7 @@ The game is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind.
 
 ## System requirements
 
-The game runs in the browser, so there is nothing to install. The first visit downloads up to 55 MB.
+The game runs in the browser, so there is nothing to install. The first visit downloads up to 60 MB.
 
 **Phones and tablets**
 
@@ -96,7 +97,7 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 | Shader | Godot shading language | Plants and flags that sway in the wind |
 | Web version | WebAssembly, HTML5 and JavaScript | Godot's single-threaded web export, so it needs no special server settings |
 | World art | SVG written by GDScript | Skies, hills, tiles, plants and buttons are drawn by code and saved as PNG |
-| Character art | Python 3 with Pillow, NumPy and SciPy | Cuts the characters out of GIFs and lines them up as sprite sheets |
+| Character art | Python 3 with Pillow, NumPy and SciPy | Cuts the characters out of GIFs, cleans up their lines and colors, and lines them up as sprite sheets |
 | Local web server | Node.js | One small file for trying the web version, with no packages to install |
 | Tests | GDScript, run by Godot without a window | Checks the rules and plays every level from start to finish |
 | Hosting | GitHub Pages | Serves the `docs` folder |
@@ -109,6 +110,7 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 - **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
 - **Level layouts** for 2 to 8 began as short plans in `make_levels.gd`, which built the scenes. They can be edited by hand afterwards, and the tool never overwrites a level that exists.
 - **Any screen shape** is filled by showing more of the world instead of black bars: more sky on an iPad, more to the sides on a phone. Phones also get a closer view.
+- **Christmas** is added on top when a screen opens, by `christmas.gd`, if the date on the device is in season. The levels themselves are not changed, so the game goes back to normal by itself. The Santa hat follows the head using positions measured in every picture.
 - **Touch buttons** are sized in inches rather than pixels, and stay clear of camera cut-outs. Touching the screen brings them up, and pressing a key puts them away.
 
 ## Project structure
@@ -122,7 +124,7 @@ bubu-dudu/
 │   ├── tiles/            Ground tiles for each theme
 │   ├── ui/               Buttons, icons and the theme
 │   └── world/            Skies, hills, plants, coin and flag
-├── characters/           Animations, and each bear's speed and jump
+├── characters/           Animations, and the speed and jump of each bear and of the two together
 ├── scenes/
 │   ├── characters/       Player, Kuku (enemy) and Febri
 │   ├── levels/           Levels 1 to 8
@@ -175,9 +177,10 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_player` | Walking, running, jumping, falling and swapping bears |
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
-| `test_levels` | A robot player finishes all eight levels with both bears; reaching the blocks, scores and the end screen |
+| `test_levels` | A robot player finishes all eight levels with each bear and with the two together; reaching the blocks, scores and the end screen |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings and the progress bar |
+| `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |
 | `test_touch` | Touch buttons, and the fit on iPads and phones (run without `--headless`) |
 | `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
 

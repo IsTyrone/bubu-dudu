@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/characters/character_stats.gd" id="2_tuyoq"]
 [ext_resource type="Resource" path="res://characters/bubu.tres" id="3_fjrip"]
 [ext_resource type="Resource" path="res://characters/dudu.tres" id="4_smehm"]
+[ext_resource type="Resource" path="res://characters/duo.tres" id="10_duo"]
 [ext_resource type="SpriteFrames" path="res://characters/bubu_frames.tres" id="5_ur7pv"]
 [ext_resource type="Script" path="res://scripts/characters/game_camera.gd" id="6_ur7pv"]
 [ext_resource type="Texture2D" path="res://assets/effects/puff.png" id="7_y4r1p"]
@@ -51,7 +52,7 @@ colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0)
 [node name="Player" type="CharacterBody2D" unique_id=2075846270]
 floor_snap_length = 8.0
 script = ExtResource("1_qlg0r")
-characters = Array[ExtResource("2_tuyoq")]([ExtResource("3_fjrip"), ExtResource("4_smehm")])
+characters = Array[ExtResource("2_tuyoq")]([ExtResource("3_fjrip"), ExtResource("4_smehm"), ExtResource("10_duo")])
 
 [node name="Shape" type="CollisionShape2D" parent="." unique_id=2129721952]
 position = Vector2(0, -54)

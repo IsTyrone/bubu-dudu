@@ -20,9 +20,9 @@ func _run() -> void:
 	await ticks(5)
 	check(p.is_on_floor() and p.sprite.animation == "idle", "starts idle on the ground")
 
-	for who in 2:
+	for who in 3:
 		var stats: Resource = p.characters[who]
-		var label: String = ["Bubu", "Dudu"][who]
+		var label: String = ["Bubu", "Dudu", "Both together"][who]
 		await place(3)
 		if p.current != who:
 			await tap("swap")
@@ -80,11 +80,11 @@ func _run() -> void:
 	await ticks(1)
 	check(p.position.distance_to(p.spawn) < 5 and p.sprite.animation == "hurt", "falling in a pit respawns with the hurt animation")
 
-	for who in 2:
+	for who in 3:
 		await place(2)
 		if p.current != who:
 			await tap("swap")
-		check(await bot(), "%s can finish the course (reached tile %.1f)" % [["Bubu", "Dudu"][who], p.position.x / TILE])
+		check(await bot(), "%s can finish the course (reached tile %.1f)" % [["Bubu", "Dudu", "Both together"][who], p.position.x / TILE])
 		release()
 
 	print("FAILED: %d" % failed if failed else "ALL PASSED")

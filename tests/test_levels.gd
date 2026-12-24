@@ -1,5 +1,5 @@
 extends SceneTree
-# Plays every level from start to flag with both bears (enemies removed), then checks the level pictures, the hug
+# Plays every level from start to flag with each bear and the two together (enemies removed), then checks the level pictures, the hug
 # screen and the saved scores. Add "-- 2" to play only level 2.
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 
@@ -30,7 +30,7 @@ func play_level(index: int) -> void:
 		await physics_frame
 		hit = hit or current_scene.get_node("Player").safe > 0.0
 	check(not hit, "%s: no enemy reaches a player waiting at the start" % title)
-	for bear in 2:
+	for bear in 3:
 		await open(Levels.LIST[index].scene)
 		var level := current_scene
 		var floating := 0
@@ -48,15 +48,15 @@ func play_level(index: int) -> void:
 			await ticks(120)
 			time = await run(player, level.get_node("Ground"), false)
 		release()
-		check(player.done, "%s: %s reaches the flag (%.0f s, tile %.0f)" % [title, ["Bubu", "Dudu"][bear], time, player.position.x / 96.0])
+		check(player.done, "%s: %s reaches the flag (%.0f s, tile %.0f)" % [title, ["Bubu", "Dudu", "Both together"][bear], time, player.position.x / 96.0])
 		await ticks(130)
 		check(level.has_node("Finish"), "%s: the hug appears" % title)
 		check(Levels.best(index) >= level.get_node("Hud").coins, "%s: the coins are saved" % title)
 
 
-# Both bears can jump from the ground onto the first blocks of Maple Woods, which are as high as blocks get.
+# Everyone can jump from the ground onto the first blocks of Maple Woods, which are as high as blocks get.
 func climb() -> void:
-	for bear in 2:
+	for bear in 3:
 		await open(Levels.LIST[4].scene)
 		var player: Player = current_scene.get_node("Player")
 		player._use_character(bear)
@@ -68,7 +68,7 @@ func climb() -> void:
 		await ticks(25)
 		release()
 		await ticks(40)
-		check(player.is_on_floor() and absf(player.position.y - 8 * 96.0) < 3.0, "%s can jump onto the blocks (feet at row %.2f)" % [["Bubu", "Dudu"][bear], player.position.y / 96.0])
+		check(player.is_on_floor() and absf(player.position.y - 8 * 96.0) < 3.0, "%s can jump onto the blocks (feet at row %.2f)" % [["Bubu", "Dudu", "Both together"][bear], player.position.y / 96.0])
 
 
 # Runs right, jumping at gaps and walls, until the flag, a fall or 40 seconds. Returns the seconds it took.

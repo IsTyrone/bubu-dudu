@@ -262,4 +262,5 @@ def main():
         print(name, len(poses), "frames, first frame box", box(strip.crop((0, 0, size, size))))
 
 
-main()
+if __name__ == "__main__":
+    main()

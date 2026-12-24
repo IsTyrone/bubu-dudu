@@ -84,9 +84,11 @@ func _run() -> void:
 	while p.hurt == 0.0:
 		await ticks(1)
 	await place(9)
-	Input.action_press("swap")
-	await ticks(3)
-	release()
+	for i in 2: # past the two together, back to Bubu
+		Input.action_press("swap")
+		await ticks(3)
+		release()
+		await ticks(3)
 	await place(24, 12.2)
 	while p.position.y < 13.3 * TILE:
 		await ticks(1)
