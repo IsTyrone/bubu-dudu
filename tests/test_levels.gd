@@ -15,6 +15,7 @@ func _initialize() -> void:
 	for i in Levels.LIST.size():
 		if only.is_empty() or int(only[0]) == i + 1:
 			await play_level(i)
+			await halfway(i)
 	if only.is_empty() or int(only[0]) == 1:
 		await screens()
 	DirAccess.remove_absolute(Levels.save_path)
@@ -52,6 +53,34 @@ func play_level(index: int) -> void:
 		await ticks(130)
 		check(level.has_node("Finish"), "%s: the hug appears" % title)
 		check(Levels.best(index) >= level.get_node("Hud").coins, "%s: the coins are saved" % title)
+
+
+# The flag halfway: a fall brings the player back to it, unhurt by enemies, and the rest can be finished from there.
+func halfway(index: int) -> void:
+	var title: String = Levels.LIST[index].name
+	await open(Levels.LIST[index].scene)
+	var player: Player = current_scene.get_node("Player")
+	var flag: Node2D = current_scene.get_node("Checkpoint")
+	var start := player.spawn
+	player.respawn()
+	check(player.position == start, "%s: a fall before the checkpoint goes back to the start" % title)
+	player.position = flag.position - Vector2(0, 200)
+	await ticks(60)
+	check(flag.get_node("Flag").modulate == Color.WHITE, "%s: the checkpoint lights up" % title)
+	current_scene.get_node("Hud").add_coin()
+	player.position.y = 16 * 96.0
+	await ticks(3)
+	check(player.position.distance_to(flag.position) < 5.0 and player.hurt > 0.0, "%s: a fall after it goes back to the checkpoint" % title)
+	check(current_scene.get_node("Hud").coins > 0, "%s: and keeps the coins" % title)
+	var hit := false
+	for i in 60 * 10:
+		await physics_frame
+		hit = hit or (player.hurt > 0.0 and i > 80)
+	check(player.is_on_floor() and not hit, "%s: standing there is safe" % title)
+	current_scene.get_node("Enemies").free()
+	await run(player, current_scene.get_node("Ground"), false)
+	release()
+	check(player.done, "%s: the flag can be reached from the checkpoint" % title)
 
 
 # Everyone can jump from the ground onto the first blocks of Maple Woods, which are as high as blocks get.

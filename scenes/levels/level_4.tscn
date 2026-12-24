@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://assets/world/coin.png" id="14_eopq1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/progress.tscn" id="15_s0ibv"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="15_sn22s"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_button.tscn" id="pause"]
 [ext_resource type="PackedScene" path="res://scenes/objects/coin.tscn" id="16_xcitd"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy.tscn" id="17_okyxo"]
 [ext_resource type="PackedScene" path="res://scenes/characters/febri.tscn" id="18_qjmhf"]
@@ -1084,7 +1086,7 @@ offset_bottom = -16.0
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_outline_color = Color(0.16862746, 0.15686275, 0.2, 1)
 theme_override_constants/outline_size = 10
-text = "Move: A/D or arrows    Jump: Space (hold = higher)    Run: Shift    Swap: E    Punch: F    Levels: Esc"
+text = "Move: A/D or arrows    Jump: Space (hold = higher)    Run: Shift    Swap: E    Punch: F    Pause: P    Levels: Esc"
 horizontal_alignment = 1
 
 [node name="Coins" type="Control" parent="Hud" unique_id=1497597954]
@@ -1127,6 +1129,11 @@ text = "x 0"
 vertical_alignment = 1
 
 [node name="Progress" parent="Hud" unique_id=1537930847 instance=ExtResource("15_s0ibv")]
+
+[node name="Pause" parent="Hud" instance=ExtResource("pause")]
+
+[node name="Checkpoint" parent="." instance=ExtResource("checkpoint")]
+position = Vector2(7920, 960)
 
 [node name="Goal" parent="." unique_id=476522893 instance=ExtResource("15_sn22s")]
 position = Vector2(13200, 1056)

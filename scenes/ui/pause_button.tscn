@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause.png" id="2"]
+
+[node name="Pause" type="Button"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -126.0
+offset_top = 116.0
+offset_right = -40.0
+offset_bottom = 202.0
+focus_mode = 0
+theme = ExtResource("1")
+theme_override_constants/icon_max_width = 60
+icon = ExtResource("2")
+icon_alignment = 1
+expand_icon = true

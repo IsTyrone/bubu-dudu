@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bubu & Dudu simulator</title>
+<style>
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 16px system-ui; background: #fff6d6; color: #4a201c }
+form { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px }
+select, button { font: inherit; padding: 4px 8px }
+main { flex: 1; position: relative; overflow: hidden }
+#device { position: absolute; left: 50%; top: 50%; background: #000; border: 14px solid #222; border-radius: 44px; overflow: hidden }
+iframe { position: absolute; border: 0; right: 0; bottom: 0 }
+#bar { position: absolute; background: #ddd; color: #555; text-align: center; inset: 0 }
+#camera { position: absolute; background: #000; border-radius: 20px; pointer-events: none }
+</style>
+<form>
+<label>Device <select id="pick"></select></label>
+<label><input type="checkbox" id="safari"> In Safari (off: opened from the Home Screen)</label>
+<label><input type="checkbox" id="upright"> Held upright</label>
+<button type="button" id="restart">Restart the game</button>
+<span id="info"></span>
+<small>Click = tap. Right-click = keep a finger there; right-click it again to lift.</small>
+</form>
+<main><div id="device"><div id="bar">Safari</div><iframe allow="autoplay"></iframe><div id="camera"></div></div></main>
+<script>
+// Shows the game at the exact size of each device in devices.json: node tools/serve.js, then http://localhost:8060/simulator.html
+// It is still this computer's browser, so it can't show Safari's own bugs, the speed or the memory of a real device.
+const $ = (id) => document.getElementById(id), frame = document.querySelector('iframe');
+let devices;
+
+// Runs inside the game's page before the game does, and makes the browser answer like the device.
+function pretend(d) {
+  const set = (on, name, value) => Object.defineProperty(on, name, { get: () => value });
+  set(window, 'devicePixelRatio', d.dpr);
+  set(navigator, 'maxTouchPoints', 5);
+  set(screen, 'width', d.screen[0]);
+  set(screen, 'height', d.screen[1]);
+  const media = window.matchMedia.bind(window);
+  window.matchMedia = (query) => query === '(pointer: coarse)' ? { matches: true } : media(query);
+  const css = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, 'cssText');
+  Object.defineProperty(CSSStyleDeclaration.prototype, 'cssText', { ...css, set(text) {
+    css.set.call(this, text.replace(/env\(safe-area-inset-(\w+),0px\)/g, (_, side) => d.safe[side] + 'px'));
+  } });
+
+  const fingers = new Map(); // 0 is the mouse, the others are held with a right-click
+  const touch = (type, id, event) => {
+    const canvas = document.getElementById('canvas');
+    const finger = new Touch({ identifier: id, target: canvas, clientX: event.clientX, clientY: event.clientY, pageX: event.clientX, pageY: event.clientY });
+    if (type === 'touchend') fingers.delete(id); else fingers.set(id, finger);
+    canvas.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [finger], touches: [...fingers.values()], targetTouches: [...fingers.values()] }));
+  };
+  const hold = (event) => {
+    const near = [...fingers].find(([id, f]) => id && Math.hypot(f.clientX - event.clientX, f.clientY - event.clientY) < 40);
+    if (near) return touch('touchend', near[0], event);
+    let id = 1;
+    while (fingers.has(id)) id++;
+    touch('touchstart', id, event);
+  };
+  const mouse = {
+    mousedown: (event) => event.button === 2 ? hold(event) : touch('touchstart', 0, event),
+    mousemove: (event) => fingers.has(0) && touch('touchmove', 0, event),
+    mouseup: (event) => fingers.has(0) && event.button === 0 && touch('touchend', 0, event),
+    contextmenu: () => {},
+  };
+  for (const type in mouse) window.addEventListener(type, (event) => {
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    mouse[type](event);
+  }, true);
+}
+
+async function start() {
+  const d = devices[$('pick').value], upright = $('upright').checked, safari = $('safari').checked;
+  location.hash = new URLSearchParams({ device: $('pick').value, ...(safari && { safari: 1 }), ...(upright && { upright: 1 }) });
+  const [w, h] = upright ? [d.short, d.long] : [d.long, d.short];
+  // Safari's bars hide about 50 points of a phone's height and 74 of an iPad's, held sideways
+  const [pw, ph] = !safari ? [w, h] : d.safari && !upright ? d.safari : [w, h - (upright ? 160 : d.short < 600 ? 50 : 74)];
+  const safe = upright ? { left: 0, right: 0, bottom: d.bottom && 34 } : { left: d.side, right: d.side, bottom: d.bottom };
+  Object.assign($('device').style, { width: w + 'px', height: h + 'px' });
+  Object.assign(frame.style, { width: pw + 'px', height: ph + 'px' });
+  Object.assign($('camera').style, upright ? { left: '35%', top: '10px', width: '30%', height: '28px' } : { left: '10px', top: '35%', width: '28px', height: '30%' });
+  $('camera').hidden = !d.side;
+  $('info').textContent = `${pw} x ${ph} points`;
+  fit();
+  const page = await (await fetch('index.html', { cache: 'no-store' })).text();
+  const script = `<script>(${pretend})(${JSON.stringify({ dpr: d.dpr, screen: d.screen || [d.short, d.long], safe })})</` + 'script>';
+  frame.srcdoc = page.replace('<head>', () => '<head>' + script);
+}
+
+function fit() {
+  const box = $('device'), room = document.querySelector('main');
+  const scale = Math.min(1, (room.clientWidth - 20) / box.offsetWidth, (room.clientHeight - 20) / box.offsetHeight);
+  box.style.transform = `translate(-50%, -50%) scale(${scale})`;
+}
+
+(async () => {
+  devices = await (await fetch('devices.json')).json();
+  devices.forEach((d, i) => $('pick').add(new Option(d.name, i)));
+  const asked = new URLSearchParams(location.hash.slice(1));
+  $('pick').value = asked.get('device') || 0;
+  for (const id of ['safari', 'upright']) $(id).checked = asked.has(id);
+  for (const id of ['pick', 'safari', 'upright']) $(id).onchange = start;
+  $('restart').onclick = start;
+  window.onresize = fit;
+  start();
+})();
+</script>
+</html>

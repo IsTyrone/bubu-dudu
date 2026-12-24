@@ -13,6 +13,8 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	Levels.rest_camera($Camera)
+	cards.pivot_offset = cards.size / 2.0
+	cards.scale = Vector2.ONE * minf((get_viewport_rect().size.x - 60.0) / cards.size.x, 1.0) # 4:3 iPads are narrower
 
 
 func _unhandled_input(event: InputEvent) -> void:

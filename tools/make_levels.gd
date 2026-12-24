@@ -106,6 +106,8 @@ func _fill(plan: Dictionary) -> void:
 		_place("Enemies", "res://scenes/characters/enemy.tscn", "Kuku", Vector2(x + 0.5, _top(plan, x)))
 	for x: int in plan.febri:
 		_place("Enemies", "res://scenes/characters/febri.tscn", "Febri", Vector2(x + 0.5, _top(plan, x)))
+	var halfway: Array = plan.ground.filter(func(part: Array) -> bool: return part[1] >= FLAG_X / 2)[0]
+	level.get_node("Checkpoint").position = Vector2((halfway[0] + halfway[1] + 1) / 2.0, halfway[2]) * TILE # check that no enemy walks here
 	level.get_node("Goal").position = Vector2(FLAG_X + 0.5, _top(plan, FLAG_X)) * TILE
 
 

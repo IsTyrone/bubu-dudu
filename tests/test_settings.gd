@@ -17,6 +17,7 @@ func _initialize() -> void:
 	check(music.song == "default.wav" and music.playing == songs, "the default song plays at the start")
 	check(music.songs.size() == (5 if songs else 0), "all the songs are found")
 	for file: String in music.songs:
+		check(music.LOUDNESS.has(file), "%s has a loudness" % file)
 		check(load("res://songs/" + file).loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops" % file)
 
 	change_scene_to_file("res://scenes/ui/main_menu.tscn")
@@ -31,6 +32,7 @@ func _initialize() -> void:
 	var heard := {}
 	for i in music.songs.size():
 		panel.get_node("Next").pressed.emit()
+		check(is_equal_approx(music.volume_db + music.LOUDNESS[music.song], music.EVEN), "%s plays as loud as the others" % music.song)
 		heard[music.stream.resource_path] = music.playing and panel.get_node("Song").text == music.title()
 	check(heard.size() == music.songs.size() and false not in heard.values(), "Next goes through every song")
 	check(music.song == "default.wav", "and back to the first")
@@ -57,16 +59,55 @@ func _initialize() -> void:
 		var player: Player = current_scene.get_node("Player")
 		var goal: Node2D = current_scene.get_node("Goal")
 		var seen := [bar.value]
+		var start := player.position.x # the checkpoint moves the spawn
 		for part: float in [0.5, 0.97]:
-			player.position = Vector2(lerpf(player.spawn.x, goal.position.x, part), 200)
+			player.position = Vector2(lerpf(start, goal.position.x, part), 200)
 			player.reset_physics_interpolation()
 			await ticks(3)
 			seen.append(bar.value)
 		check(seen[0] < 0.01 and absf(seen[1] - 0.5) < 0.02 and absf(seen[2] - 0.97) < 0.02, "%s: the bar follows the player" % level.name)
 	check(music.playing == songs, "the music keeps playing in the levels")
+	await pause_window(music, songs)
 	DirAccess.remove_absolute(music.save_path)
 	print("FAILED: %d" % failed if failed else "ALL PASSED")
 	quit(1 if failed else 0)
+
+
+func pause_window(music: Node, songs: bool) -> void:
+	change_scene_to_file(Levels.LIST[0].scene)
+	await ticks(20)
+	var level := current_scene
+	var player: Player = level.get_node("Player")
+	press(KEY_P)
+	await ticks(5)
+	check(paused and level.has_node("Settings") and level.get_node("Settings/Panel/Title").text == "Paused", "P pauses the level")
+	check(level.get_node("Settings/Panel/Resume").has_focus(), "Resume is selected for keyboard and gamepad")
+	var at := player.position
+	Input.action_press("move_right")
+	await ticks(20)
+	check(player.position == at and music.playing == songs and not music.stream_paused and music.can_process(), "the bears wait, the music plays on")
+	Input.action_release("move_right")
+	press(KEY_ESCAPE)
+	await ticks(60)
+	check(not paused and current_scene == level and not level.has_node("Settings"), "Esc closes the window without leaving the level")
+	level.get_node("Hud/Pause").pressed.emit()
+	await ticks(5)
+	level.get_node("Settings/Panel/Resume").pressed.emit()
+	await ticks(5)
+	check(not paused and not level.has_node("Settings"), "the button pauses, Resume goes on")
+	press(KEY_P)
+	await ticks(5)
+	level.get_node("Settings/Panel/Exit").pressed.emit()
+	await ticks(60)
+	check(not paused and current_scene.name == "LevelSelect", "Levels goes back to the pictures")
+
+
+func press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	root.push_input(event)
 
 
 func ticks(n: int) -> void:

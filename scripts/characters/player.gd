@@ -7,7 +7,7 @@ const BUFFER := 0.12 # remembers a jump pressed just before landing
 const MAX_FALL := 17.0 * TILE
 const SHORT_HOP := 0.45 # upward speed kept when jump is released early
 const HURT_TIME := 1.2 # how long the hurt (crying) animation plays after a fall
-const SAFE_TIME := 2.4 # no second hit this soon after being punched
+const SAFE_TIME := 2.4 # no hit this soon after being punched or coming back from a fall
 const FIGHT_TIME := 0.55 # how long the fight animation plays after a punch or a stomp
 const PUNCH_TIME := 0.45 # how long a punch can hit; also the wait before the next one
 const PUNCH_REACH := 115.0 # px in front of the player's middle
@@ -33,7 +33,7 @@ var peak := 0.0 # highest point of the current jump
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: GameCamera = $Camera
-@onready var spawn := position
+@onready var spawn := position # a checkpoint moves it
 @onready var normal_scale := sprite.scale
 
 
@@ -114,6 +114,7 @@ func respawn() -> void:
 	velocity = Vector2.ZERO
 	buffer = 0.0
 	hurt = HURT_TIME
+	safe = SAFE_TIME
 	peak = position.y
 	reset_physics_interpolation()
 	camera.snap()

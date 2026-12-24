@@ -54,6 +54,7 @@ corner_detail = 12
 shadow_color = Color(0.32156864, 0.1882353, 0.11764706, 0.35)
 
 [node name="Settings" type="CanvasLayer" unique_id=673557130]
+process_mode = 3
 layer = 10
 script = ExtResource("0_settings")
 
@@ -72,6 +73,7 @@ offset_left = -500.0
 offset_top = -420.0
 offset_right = 500.0
 offset_bottom = 420.0
+pivot_offset = Vector2(500, 420)
 theme = ExtResource("1_6wm04")
 theme_override_styles/panel = SubResource("StyleBoxFlat_gis3k")
 
@@ -193,6 +195,17 @@ offset_bottom = 795.0
 pivot_offset = Vector2(200, 55)
 theme_override_font_sizes/font_size = 48
 text = "Exit game"
+
+[node name="Resume" type="Button" parent="Panel"]
+visible = false
+layout_mode = 0
+offset_left = 520.0
+offset_top = 685.0
+offset_right = 920.0
+offset_bottom = 795.0
+pivot_offset = Vector2(200, 55)
+theme_override_font_sizes/font_size = 48
+text = "Resume"
 
 [node name="Close" type="Button" parent="Panel" unique_id=745935686]
 layout_mode = 0

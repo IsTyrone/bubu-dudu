@@ -35,7 +35,8 @@ This project is only a showcase of my development and prompt engineering skills.
 - **Two enemies**, Kuku and Febri, to jump on or punch
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
-- Settings for volume, mute and music
+- **A checkpoint** halfway through every level
+- A pause window, and settings for volume, mute and music
 - **Christmas decorations** from December 1 to January 6: Santa hats and capes, snow, blinking lights, a tree at every flag and a snowy main menu
 - Plays in the browser on computers, tablets and phones, with touch buttons that size themselves to the screen
 
@@ -48,13 +49,16 @@ This project is only a showcase of my development and prompt engineering skills.
 | Run | hold Shift | » (tap for on or off) |
 | Punch | F | glove |
 | Swap: Bubu, Dudu, both together | E | ⇄ |
+| Pause | P, or the button under the coins | two bars |
 | Back to the levels | Esc | four squares |
 
-Volume, mute and music are behind the gear on the main menu.
+Volume, mute and music are behind the gear on the main menu, and in the pause window.
+
+Each level has a small flag halfway. Once you touch it, falling brings you back there instead of to the start.
 
 ## Phones and tablets
 
-The game is designed with the iPad 10, iPhone 15 and Samsung Galaxy A56 in mind. Hold the device sideways.
+The game fits every iPhone and iPad that can run iOS or iPadOS 16.4, from the iPhone 8 to the folding iPhone Duo and the 13-inch iPad Pro, and the Samsung Galaxy A56. Hold the device sideways.
 
 - **iPad and iPhone:** open the link in Safari. For full screen, tap **Share → Add to Home Screen** and open the game from there. It needs iPadOS or iOS 16.4 or newer.
 - **Android:** open the link in Chrome. The game asks for full screen when you press Play.
@@ -107,9 +111,10 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 
 - **Movement** is set in tiles and seconds, not in forces. Each bear has a small file with its jump height, time to the top of the jump and speeds, and gravity is worked out from those. Jumps are forgiving: you can press a moment late after leaving a ledge, or a moment early before landing.
 - **Ground** picks its own edges. A level only stores "grass", "soil" or "block", and `ground.gd` chooses the matching picture when the level starts.
+- **Songs** are played equally loud, using measurements made by `tools/song_loudness.py`. After adding a song, run it and put the number in `music.gd`.
 - **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
 - **Level layouts** for 2 to 8 began as short plans in `make_levels.gd`, which built the scenes. They can be edited by hand afterwards, and the tool never overwrites a level that exists.
-- **Any screen shape** is filled by showing more of the world instead of black bars: more sky on an iPad, more to the sides on a phone. Phones also get a closer view.
+- **Any screen shape** is filled by showing more of the world instead of black bars: more sky on an iPad, more to the sides on a phone. Phones also get a closer view, and the smallest ones the closest.
 - **Christmas** is added on top when a screen opens, by `christmas.gd`, if the date on the device is in season. The levels themselves are not changed, so the game goes back to normal by itself. The Santa hat follows the head using positions measured in every picture.
 - **Touch buttons** are sized in inches rather than pixels, and stay clear of camera cut-outs. Touching the screen brings them up, and pressing a key puts them away.
 
@@ -128,13 +133,13 @@ bubu-dudu/
 ├── scenes/
 │   ├── characters/       Player, Kuku (enemy) and Febri
 │   ├── levels/           Levels 1 to 8
-│   ├── objects/          Coin and flag
-│   └── ui/               Menus, settings, progress bar, touch buttons
+│   ├── objects/          Coin, checkpoint and flag
+│   └── ui/               Menus, settings, progress bar, pause and touch buttons
 ├── scripts/
 │   ├── audio/            Music and sound settings
 │   ├── characters/       Player, enemies and camera
 │   ├── levels/           Level list, scores and ground
-│   ├── objects/          Coin and flag
+│   ├── objects/          Coin, checkpoint and flag
 │   └── ui/               Menus, counters and touch controls
 ├── songs/                Your own music goes here (see its README)
 ├── tests/                Automatic checks
@@ -160,6 +165,8 @@ godot --headless --path . --export-release Web docs/index.html
 node tools/serve.js      # then open http://localhost:8060
 ```
 
+**To see it on every iPhone and iPad,** open `http://localhost:8060/simulator.html` while that server runs. It copies the screen size, camera cut-out and touch of each device in `tools/devices.json`, but not Safari itself or the speed of a real device.
+
 **To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for eight.
 
 The music and the original GIFs are not included, so a fresh copy is silent, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
@@ -177,11 +184,11 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_player` | Walking, running, jumping, falling and swapping bears |
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
-| `test_levels` | A robot player finishes all eight levels with each bear and with the two together; reaching the blocks, scores and the end screen |
+| `test_levels` | A robot player finishes all eight levels with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
 | `test_menu` | The main menu, by mouse and keyboard |
-| `test_settings` | Volume, mute, songs, saved settings and the progress bar |
+| `test_settings` | Volume, mute, songs, saved settings, the pause window and the progress bar |
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |
-| `test_touch` | Touch buttons, and the fit on iPads and phones (run without `--headless`) |
+| `test_touch` | Touch buttons, and the fit on every device in `tools/devices.json` (run without `--headless`) |
 | `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
 
 ## Credits

@@ -17,10 +17,14 @@
 [ext_resource type="Texture2D" path="res://assets/ui/touch_levels.png" id="Levels"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch_levels_down.png" id="Levels_down"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/touch_pause.png" id="Pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_pause_down.png" id="Pause_down"]
+
 [sub_resource type="CircleShape2D" id="c"]
 radius = 108.0
 
 [node name="Touch" type="CanvasLayer"]
+process_mode = 3
 layer = 5
 visible = false
 script = ExtResource("s")
@@ -67,6 +71,12 @@ texture_normal = ExtResource("Levels")
 texture_pressed = ExtResource("Levels_down")
 shape = SubResource("c")
 action = "ui_cancel"
+
+[node name="Pause" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("Pause")
+texture_pressed = ExtResource("Pause_down")
+shape = SubResource("c")
+action = "pause"
 
 [node name="TurnHint" type="Label" parent="."]
 anchor_right = 1.0

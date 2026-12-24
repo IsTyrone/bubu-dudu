@@ -272,6 +272,8 @@ func _icons() -> void:
 		var lines := '<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
 		_save("ui/" + icon[0], 100, 100, horn + lines % [icon[1], "#7a1f45", 17] + lines % [icon[1], "#fff6d6", 8])
 
+	var bars := '<path d="M34 24 V76 M66 24 V76" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
+	_save("ui/pause", 100, 100, bars % ["#7a1f45", 30] + bars % ["#fff6d6", 18])
 
 	# Touch buttons: see-through until pressed.
 	var line := '<path d="%s" fill="none" stroke="#fff6d6" stroke-width="%d" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -280,6 +282,7 @@ func _icons() -> void:
 		["run", "M60 66 L96 100 L60 134 M106 66 L142 100 L106 134", 18], ["swap", "M58 82 H138 L118 60 M142 118 H62 L82 140", 14],
 		["punch", "M70 138 V112 Q52 104 56 82 Q62 56 92 58 H112 Q144 60 144 88 Q144 108 126 114 V138 Z M70 124 H126 M98 86 Q82 88 84 102 Q92 108 104 100", 11],
 		["levels", "M66 66 H86 V86 H66 Z M114 66 H134 V86 H114 Z M66 114 H86 V134 H66 Z M114 114 H134 V134 H114 Z", 14],
+		["pause", "M82 68 V132 M118 68 V132", 20],
 	]:
 		for look: Array in [["", "#f0608f", 0.6], ["_down", "#d63f73", 0.95]]:
 			_save("ui/touch_%s%s" % [button[0], look[0]], 200, 200, '<circle cx="100" cy="100" r="92" fill="%s" fill-opacity="%.2f" stroke="#7a1f45" stroke-opacity="0.85" stroke-width="8"/>' % [look[1], look[2]] + line % [button[1], button[2]])

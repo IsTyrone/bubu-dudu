@@ -4,6 +4,10 @@ extends AudioStreamPlayer
 
 const FOLDER := "res://songs/"
 const DEFAULT := "default.wav"
+# How loud each song is, from tools/song_loudness.py. The game turns them all to the same level.
+# shortcut: a song that isn't listed plays as it is; run the tool and add it here.
+const LOUDNESS := {"chikumpao_jingle_all_the_way.wav": -16.4, "default.wav": -12.7, "dudu_lullaby.wav": -17.1, "jingalala.wav": -17.2, "wo_de_xiao_bubu.wav": -17.6}
+const EVEN := -14.0 # low enough that the quiet songs can be turned up without distorting
 
 var save_path := "user://settings.cfg" # tests use another file
 var songs: Array[String] = []
@@ -13,6 +17,7 @@ var muted := false
 
 
 func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS # keep playing while a level is paused
 	for file in ResourceLoader.list_directory(FOLDER):
 		if file.get_extension() in ["wav", "ogg", "mp3"]:
 			songs.append(file)
@@ -60,6 +65,7 @@ func change_song(step: int) -> void:
 func _start() -> void:
 	if song in songs:
 		stream = load(FOLDER + song)
+		volume_db = EVEN - LOUDNESS.get(song, EVEN)
 		play()
 
 

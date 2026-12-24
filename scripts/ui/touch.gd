@@ -3,12 +3,15 @@ extends CanvasLayer
 # Safari never tells which iPad it is, and even calls itself a Mac, so this goes by the touch screen and its size.
 
 const WIDTH := 1920.0
+const SMALL_WIDTH := 1600.0 # in a level on a small screen, so the bears aren't tiny on an iPhone SE or a folded iPhone Duo
+const SMALL := 760.0 # CSS pixels: narrower than this is a small screen
+const SQUAREST := 1792.0 # the oldest and the biggest iPads are 4:3, and at the full height of a level this fills them
 const WIDEST := 2900.0
 const TALLEST := 1344.0 # the whole height of a level
 const NORMAL := 1080.0
 const PHONE := 864.0 # nine blocks: closer, so the bears aren't tiny on a phone
 const BUTTON := 0.8 # inches: the arrows, about a thumb wide
-const BIGGEST := 220.0 # game pixels, so there is room left to see the level
+const BIGGEST := 180.0 # game pixels, so they stay on the soil and don't cover the bears
 
 var on := false # true when playing by touch
 var playing := false # in a level, not in a menu
@@ -46,9 +49,10 @@ func _process(_delta: float) -> void:
 	visible = on
 	for button: Node in get_children():
 		if button is TouchScreenButton:
-			button.visible = playing and not player.done
+			button.visible = playing and not player.done and not get_tree().paused
 	if playing:
 		scene.get_node("Hud/Help").visible = not on
+		scene.get_node("Hud/Pause").visible = not on
 
 
 func fit() -> void:
@@ -56,14 +60,16 @@ func fit() -> void:
 	var screen := Vector2(window.size)
 	if screen.x < 1.0 or screen.y < 1.0:
 		return
-	var view := view_for(screen, PHONE if on and playing else NORMAL)
+	var web := OS.has_feature("web")
+	var points := float(_ask("innerWidth")) if web else INF # CSS pixels across
+	var view := view_for(screen, PHONE, least_width(points)) if on and playing else view_for(screen, NORMAL)
 	if window.content_scale_size != Vector2i(view):
 		window.content_scale_size = Vector2i(view)
 	hint.visible = screen.y > screen.x
 	var size := 172.0 # an iPad 10
 	var safe := Vector2.ZERO
-	if OS.has_feature("web"):
-		var point := screen.x / float(_ask("innerWidth")) / minf(screen.x / view.x, screen.y / view.y) # one CSS pixel, in game pixels
+	if web:
+		var point := screen.x / points / minf(screen.x / view.x, screen.y / view.y) # one CSS pixel, in game pixels
 		size = button_size(point, _ask("Math.min(screen.width, screen.height)"), _ask("Math.max(screen.width, screen.height)"))
 		safe = Vector2(maxf(_edge("left"), _edge("right")), _edge("bottom")) * point
 	_place(size, view, safe)
@@ -71,10 +77,14 @@ func fit() -> void:
 
 # How much of the game to show. Taller screens (iPads) see more sky and wider ones (phones) more to the sides,
 # instead of black bars.
-static func view_for(screen: Vector2, least: float) -> Vector2:
+static func view_for(screen: Vector2, least: float, width := WIDTH) -> Vector2:
 	var shape := screen.x / screen.y
-	var height := clampf(roundf(WIDTH / shape), least, TALLEST)
-	return Vector2(clampf(roundf(height * shape), WIDTH, WIDEST), height)
+	var height := clampf(roundf(width / shape), least, TALLEST)
+	return Vector2(clampf(roundf(height * shape), minf(width, SQUAREST), WIDEST), height)
+
+
+static func least_width(points: float) -> float:
+	return SMALL_WIDTH if points < SMALL else WIDTH
 
 
 # The arrows' size in game pixels, so they are as big in your hand on every model.
@@ -101,7 +111,9 @@ func _place(size: float, view: Vector2, safe: Vector2) -> void:
 	_put($Jump, right - size * 1.2, bottom, size * 1.2)
 	_put($Punch, right - size * 2.2 - gap, bottom, size)
 	_put($Swap, right - size * 2.95 - gap * 2.0, bottom, size * 0.75)
-	_put($Levels, view.x - maxf(40.0, safe.x) - size * 0.6, 120.0 + size * 0.6, size * 0.6) # under the coins
+	var edge := view.x - maxf(40.0, safe.x) - size * 0.6
+	_put($Pause, edge, 120.0 + size * 0.6, size * 0.6) # under the coins
+	_put($Levels, edge - size * 0.6 - gap, 120.0 + size * 0.6, size * 0.6)
 
 	var scene := get_tree().current_scene
 	for corner: Array in [["Ui/Settings", -150.0, -36.0, -1.0], ["Ui/Back", 50.0, 260.0, 1.0], ["Hud/Coins", -230.0, -40.0, -1.0], ["Hud/Progress", 110.0, -380.0, 1.0]]:

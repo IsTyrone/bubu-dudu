@@ -1,13 +1,6 @@
 extends SceneTree
-# Checks the touch buttons and the fit on every iPad size:
+# Checks the touch buttons and the fit on every device in tools/devices.json:
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --path . --script res://tests/test_touch.gd
-
-# short and long side of the screen in CSS pixels
-const SCREENS := {
-	"iPad 10, 11 (A16), Air 4-5 and Air 11\"": [820, 1180], "iPad mini 8.3\"": [744, 1133], "iPad mini 7.9\" and iPad 9.7\"": [768, 1024],
-	"iPad 10.2\"": [810, 1080], "iPad 10.5\"": [834, 1112], "iPad Pro 11\"": [834, 1194], "iPad Pro 11\" M4": [834, 1210],
-	"iPad 12.9\" and Air 13\"": [1024, 1366], "iPad Pro 13\"": [1032, 1376], "iPhone 15": [393, 852], "Galaxy A56": [384, 832], "Galaxy A56, smaller text": [412, 892], "a small phone": [375, 667],
-}
 
 var failed := 0
 var touch: CanvasLayer
@@ -20,18 +13,23 @@ func _initialize() -> void:
 	change_scene_to_file(Levels.LIST[0].scene)
 	await ticks(20)
 	check(not touch.visible and current_scene.get_node("Hud/Help").visible, "a PC shows the keys and no buttons")
-	for title: String in SCREENS:
-		var side: Array = SCREENS[title]
-		for toolbar in [0, 74]: # as an app, and in Safari
-			var view := Vector2(side[1], side[0] - toolbar)
-			var phone: bool = side[0] < 600
-			var shown: Vector2 = touch.view_for(view, 864.0)
+	var devices: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/devices.json"))
+	check(devices.size() > 20, "the list of devices is there")
+	for device: Dictionary in devices:
+		var sides: Array = device.get("screen", [device.short, device.long]) # what the browser says
+		var app := Vector2(device.long, device.short)
+		var browser: Array = device.get("safari", [device.long, device.short - 74])
+		for view: Vector2 in [app, Vector2(browser[0], browser[1])]:
+			var title := "%s, %.0fx%.0f" % [device.name, view.x, view.y]
+			var shown: Vector2 = touch.view_for(view, touch.PHONE, touch.least_width(view.x))
 			var point := 1.0 / minf(view.x / shown.x, view.y / shown.y)
-			var safe := Vector2(59, 21) * point if title == "iPhone 15" else Vector2.ZERO
-			var size: float = touch.button_size(point, side[0], side[1])
+			var safe := Vector2(device.side, device.bottom) * point
+			var size: float = touch.button_size(point, sides[0], sides[1])
 			touch._place(size, shown, safe)
-			check(fits(shown, safe), "%s%s: buttons of %.0f (%.0f points) fit side by side, view %.0fx%.0f" % [title, " in the browser" if toolbar else "", size, size / point, shown.x, shown.y])
-			check(not phone or absf(shown.x / shown.y - view.x / view.y) < 0.12, "%s: no black bars to speak of" % title)
+			check(fits(shown, safe), "%s: buttons of %.0f (%.0f points) fit side by side, view %.0fx%.0f" % [title, size, size / point, shown.x, shown.y])
+			check(size / point >= 44.0, "%s: buttons big enough for a thumb" % title)
+			check(96.0 / point >= 27.0, "%s: a block is %.0f points" % [title, 96.0 / point]) # Display Zoom, the smallest, has bigger points
+			check(absf(shown.x / shown.y - view.x / view.y) < 0.01, "%s: no black bars" % title)
 	root.size = Vector2i(1180, 820)
 	await ticks(5)
 	var seen := root.get_visible_rect().size
@@ -61,6 +59,17 @@ func _initialize() -> void:
 	check(player.current == 1, "Swap changes the bear")
 	await tap("Punch")
 	check(player.fight > 0.0, "Punch punches")
+	finger("Right", true)
+	await ticks(3)
+	finger("Pause", true, 1)
+	await ticks(3)
+	finger("Pause", false, 1)
+	await ticks(3)
+	check(paused and not touch.get_node("Jump").visible and not Input.is_action_pressed("move_right"), "Pause stops the level, even while walking, and lets go of the arrow")
+	finger("Right", false)
+	current_scene.get_node("Settings/Panel/Resume").pressed.emit()
+	await ticks(3)
+	check(not paused and touch.get_node("Jump").visible, "Resume brings the buttons back")
 	player.cheer()
 	await ticks(3)
 	check(not touch.get_node("Jump").visible, "the buttons leave when the level is finished")
@@ -87,7 +96,7 @@ func fits(shown: Vector2, safe: Vector2) -> bool:
 			if not Rect2(safe.x, 0, shown.x - 2 * safe.x, shown.y - safe.y / 2.0).grow(0.1).encloses(spot) or spots.any(func(other: Rect2) -> bool: return other.intersects(spot)):
 				return false
 			spots.append(spot)
-	return spots.size() == 7
+	return spots.size() == 8
 
 
 func finger(button: String, down: bool, index := 0) -> void:
