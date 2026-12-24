@@ -15,6 +15,8 @@ const STOMP_BOUNCE := 0.85 # share of a full jump's speed, when jump is held
 const LEAN := 7.0 # degrees at full speed
 const HARD_LANDING := 5.0 # tiles fallen before the screen shakes
 
+const CRY := "res://songs/effects/cry.wav" # not in the public repository; without it a simple sound plays
+
 static var chosen := 0 # kept from level to level
 
 @export var characters: Array[CharacterStats]
@@ -41,6 +43,8 @@ var peak := 0.0 # highest point of the current jump
 
 func _ready() -> void:
 	_use_character(chosen)
+	if ResourceLoader.exists(CRY):
+		$HurtSound.stream = load(CRY)
 	peak = position.y
 	camera.snap()
 

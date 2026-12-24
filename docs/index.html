@@ -92,7 +92,34 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="author" content="IsTyrone"><!-- Game code (c) 2026 IsTyrone, all rights reserved. Original: https://github.com/IsTyrone/bubu-dudu --><meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover"><style>html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#status-progress{accent-color:#f0608f}</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="author" content="IsTyrone"><!-- Game code (c) 2026 IsTyrone, all rights reserved. Original: https://github.com/IsTyrone/bubu-dudu --><meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover"><style>html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#status-progress{accent-color:#f0608f}</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>
+// Saves the game for playing without internet, once it has started. Not on localhost, where an old build would get in the way.
+if ('serviceWorker' in navigator && self === top && location.hostname !== 'localhost') addEventListener('load', () => {
+  const wait = setInterval(async () => {
+    if (document.getElementById('status')) return; // still loading
+    clearInterval(wait);
+    if (navigator.standalone) navigator.storage?.persist?.(); // on the Home Screen of an iPhone or iPad: please never clean this up
+    const first = !navigator.serviceWorker.controller;
+    // The version is part of the address: while the game runs, Chrome never gets round to looking for a changed file.
+    const latest = await fetch('service-worker.js', { cache: 'no-cache' }).then((answer) => answer.ok ? answer.text() : '').catch(() => ''); // empty without internet
+    const version = latest.match(/bubu-dudu-(\w{12})/)?.[1];
+    if (!version) return;
+    const saved = await navigator.serviceWorker.register('service-worker.js?' + version).catch(() => null);
+    const worker = saved?.installing;
+    if (!first || !worker) return;
+    worker.addEventListener('statechange', () => {
+      if (worker.state !== 'activated') return;
+      const note = document.createElement('div');
+      // Safari on an iPhone or iPad doesn't share what it saved with the Home Screen app.
+      note.textContent = navigator.standalone === false && navigator.maxTouchPoints ? 'To play without internet: add the game to your Home Screen, then open it there once.' : 'Saved! You can now play without internet.';
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'position:fixed;z-index:2;left:50%;top:18%;transform:translateX(-50%);padding:10px 20px;border-radius:24px;background:#fff6d6;color:#7a1f45;border:3px solid #7a1f45;font:bold 16px system-ui;text-align:center;pointer-events:none';
+      document.body.append(note);
+      setTimeout(() => note.remove(), 6000);
+    });
+  }, 1000);
+});
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -111,7 +138,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13111336,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13135876,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

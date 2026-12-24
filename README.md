@@ -36,9 +36,10 @@ This project is only a showcase of my development and prompt engineering skills.
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
 - **A checkpoint** halfway through every level, also marked on the progress bar
-- Sound effects, made from scratch by `tools/make_sounds.py`
+- Sound effects, made from scratch by `tools/make_sounds.py`, except for the cry
 - A pause window, which also opens by itself when you switch to another app, and settings for volume, mute and music
 - **Christmas decorations** from December 1 to January 6: Santa hats and capes, snow, blinking lights, a tree at every flag, a snowy main menu and a Christmas song
+- **Plays without internet** after the first visit
 - Plays in the browser on computers, tablets and phones, with touch buttons that size themselves to the screen
 
 ## Controls
@@ -67,6 +68,8 @@ The game fits every iPhone and iPad that can run iOS or iPadOS 16.4, from the iP
 ## System requirements
 
 The game runs in the browser, so there is nothing to install. The first visit downloads about 25 MB.
+
+**To play without internet,** open the game once while online and wait for the "Saved!" message. On an iPhone or iPad, add it to the Home Screen first and open it from there. A new version is downloaded while you play and starts the next time you open the game.
 
 **Phones and tablets**
 
@@ -161,10 +164,10 @@ bubu-dudu/
    ```
 3. In Godot, choose **Import**, pick `project.godot`, and press **F5** to play.
 
-**To build the web version,** install the export templates (**Editor → Manage Export Templates**), then run this from the project folder, where `godot` is your Godot program:
+**To build the web version,** install the export templates (**Editor → Manage Export Templates**), then run this from the project folder, where `godot` is your Godot program (or set `GODOT` to its path). It needs [Node.js](https://nodejs.org), and also writes the file that lets the game open without internet:
 
 ```bash
-godot --headless --path . --export-release Web docs/index.html
+node tools/export.js
 node tools/serve.js      # then open http://localhost:8060
 ```
 
@@ -172,7 +175,7 @@ node tools/serve.js      # then open http://localhost:8060
 
 **To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for eight.
 
-The music and the original GIFs are not included, so a fresh copy is silent, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
+The music, the cry and the original GIFs are not included, so a fresh copy has no music and a simple beep for the cry, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
 
 ## Tests
 

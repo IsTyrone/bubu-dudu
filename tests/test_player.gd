@@ -78,6 +78,9 @@ func _run() -> void:
 	while p.hurt == 0.0:
 		await ticks(1)
 	await ticks(1)
+	var cry: AudioStreamPlayer = p.get_node("HurtSound")
+	check(cry.playing and cry.stream.get_length() < p.HURT_TIME + 0.3, "and cries out loud, about as long as on screen")
+	check(not ResourceLoader.exists(p.CRY) or cry.stream.resource_path == p.CRY, "with the real cry, if it is there")
 	check(p.position.distance_to(p.spawn) < 5 and p.sprite.animation == "hurt", "falling in a pit respawns with the hurt animation")
 
 	for who in 3:
