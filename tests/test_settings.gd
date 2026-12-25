@@ -16,7 +16,7 @@ func _initialize() -> void:
 	if not songs:
 		print("skip  no songs in the songs folder")
 	check(music.song == "default.wav" and music.playing == songs, "the default song plays at the start")
-	check(music.songs.size() == (5 if songs else 0), "all the songs are found")
+	check(music.songs.size() == (6 if songs else 0), "all the songs are found")
 	for file: String in music.songs:
 		check(music.LOUDNESS.has(file), "%s has a loudness" % file)
 		check(load("res://songs/" + file).loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops" % file)

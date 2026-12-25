@@ -8,7 +8,7 @@ const CHRISTMAS := "chikumpao_jingle_all_the_way.wav" # plays in the season, unt
 const Season := preload("res://scripts/ui/christmas.gd")
 # How loud each song is, from tools/song_loudness.py. The game turns them all to the same level.
 # shortcut: a song that isn't listed plays as it is; run the tool and add it here.
-const LOUDNESS := {"chikumpao_jingle_all_the_way.wav": -16.4, "default.wav": -12.7, "dudu_lullaby.wav": -17.1, "jingalala.wav": -17.2, "wo_de_xiao_bubu.wav": -17.6}
+const LOUDNESS := {"chikumpao_jingle_all_the_way.wav": -16.4, "default.wav": -12.7, "dudu_lullaby.wav": -17.1, "jingalala.wav": -17.2, "wo_de_xiao_bubu.wav": -17.6, "xiao_po_po.wav": -16.2}
 const EVEN := -14.0 # low enough that the quiet songs can be turned up without distorting
 
 var save_path := "user://settings.cfg" # tests use another file
