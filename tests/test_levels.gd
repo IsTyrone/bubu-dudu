@@ -37,10 +37,13 @@ func play_level(index: int) -> void:
 		var floating := 0
 		for enemy: Node2D in level.get_node("Enemies").get_children():
 			var ground: Ground = level.get_node("Ground")
+			if enemy is Bird:
+				continue
 			var cell := ground.local_to_map(ground.to_local(enemy.global_position + Vector2(0, 20)))
 			floating += int(ground.get_cell_source_id(cell) == -1)
-		check(floating == 0, "%s: every enemy stands on the ground" % title)
-		level.get_node("Enemies").free()
+		check(floating == 0, "%s: every enemy but the birds stands on the ground" % title)
+		for enemy in level.get_node("Enemies").get_children():
+			enemy.free()
 		var player: Player = level.get_node("Player")
 		player._use_character(bear)
 		var time := await run(player, level.get_node("Ground"), true)
@@ -50,9 +53,18 @@ func play_level(index: int) -> void:
 			time = await run(player, level.get_node("Ground"), false)
 		release()
 		check(player.done, "%s: %s reaches the flag (%.0f s, tile %.0f)" % [title, ["Bubu", "Dudu", "Both together"][bear], time, player.position.x / 96.0])
-		await ticks(130)
+		await finished()
 		check(level.has_node("Finish"), "%s: the hug appears" % title)
 		check(Levels.best(index) >= level.get_node("Hud").coins, "%s: the coins are saved" % title)
+
+
+# Until the ending is over, or something is wrong with it.
+func finished() -> void:
+	for i in 700:
+		if current_scene.has_node("Finish"):
+			break
+		await ticks(1)
+	await ticks(100) # its buttons come last
 
 
 # The flag halfway: a fall brings the player back to it, unhurt by enemies, and the rest can be finished from there.
@@ -149,7 +161,7 @@ func screens() -> void:
 		await open(Levels.LIST[i].scene)
 		var player: Player = current_scene.get_node("Player")
 		player.position = current_scene.get_node("Goal").position - Vector2(0, 10)
-		await ticks(200)
+		await finished()
 		var panel := current_scene.get_node("Finish/Panel")
 		var last: bool = i == Levels.LIST.size() - 1
 		check(panel.get_node("Next").visible != last, "Next level shows only when there is one")

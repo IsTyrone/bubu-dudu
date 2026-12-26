@@ -8,6 +8,9 @@ var failed := 0
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_player.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	_run()
 
 

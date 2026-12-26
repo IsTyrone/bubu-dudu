@@ -1,7 +1,7 @@
 class_name Levels
 # The list of levels, the saved scores and the fade between screens.
 # To add a level: make its scene (copy one, it needs a Goal), add a line here, then run tools/make_level_pictures.gd.
-# shortcut: the level select screen fits eight cards; add a page or make them smaller for more.
+# shortcut: the level select screen fits ten cards; add a page or make them smaller for more.
 
 const LIST := [
 	{name = "Sunny Meadow", scene = "res://scenes/levels/level_1.tscn", picture = "res://assets/levels/1.png"},
@@ -12,6 +12,7 @@ const LIST := [
 	{name = "Cherry Blossoms", scene = "res://scenes/levels/level_6.tscn", picture = "res://assets/levels/6.png"},
 	{name = "Sandy Desert", scene = "res://scenes/levels/level_7.tscn", picture = "res://assets/levels/7.png"},
 	{name = "Northern Lights", scene = "res://scenes/levels/level_8.tscn", picture = "res://assets/levels/8.png"},
+	{name = "Dudu Gotta Go!", scene = "res://scenes/levels/level_9.tscn", picture = "res://assets/levels/9.png"}, # only Dudu, to the toilet
 ]
 const MENU := "res://scenes/ui/main_menu.tscn"
 const SELECT := "res://scenes/ui/level_select.tscn"
@@ -28,9 +29,7 @@ static func index_of(scene: String) -> int:
 
 # Most coins collected in a finished run, or -1 if the level was never finished.
 static func best(index: int) -> int:
-	var file := ConfigFile.new()
-	file.load(save_path) # a missing file just means no scores yet
-	return file.get_value("coins", _key(index), -1)
+	return stored("coins", _key(index), -1)
 
 
 # The name a score is saved under: where the scenes were at first, so that old scores still count.
@@ -41,11 +40,26 @@ static func _key(index: int) -> String:
 static func save_score(index: int, coins: int) -> void:
 	if coins <= best(index):
 		return
+	store("coins", _key(index), coins)
+
+
+# Hard: faster enemies, more fire and no checkpoint, but twice the chance of a diamond.
+static func is_hard() -> bool:
+	return stored("mode", "hard", false)
+
+
+static func stored(section: String, key: String, default: Variant) -> Variant:
+	var file := ConfigFile.new()
+	file.load(save_path) # a missing file just means nothing was saved yet
+	return file.get_value(section, key, default)
+
+
+static func store(section: String, key: String, value: Variant) -> void:
 	var file := ConfigFile.new()
 	file.load(save_path)
-	file.set_value("coins", _key(index), coins)
+	file.set_value(section, key, value)
 	if file.save(save_path) != OK:
-		push_warning("could not save the score")
+		push_warning("could not save the progress")
 
 
 static func fade_to(from: Node, scene: String) -> void:

@@ -1,9 +1,12 @@
 extends Area2D
-# The small flag halfway: after touching it, falling brings the player back here instead of to the start.
+# The small flag halfway: after touching it, falling brings the player back here instead of to the start. Not in hard mode.
 # Put its origin on the ground, away from enemies.
 
 
 func _ready() -> void:
+	if Levels.is_hard():
+		visible = false
+		return
 	body_entered.connect(_on_body_entered)
 
 

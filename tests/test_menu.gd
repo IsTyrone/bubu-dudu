@@ -6,6 +6,9 @@ var failed := 0
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_menu.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/ui/main_menu.tscn", "the game opens on the menu")
 	for way in ["click", "Enter"]:
 		change_scene_to_file("res://scenes/ui/main_menu.tscn")

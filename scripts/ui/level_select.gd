@@ -1,11 +1,16 @@
 extends Node2D
 # Makes one picture card for every level in Levels.LIST.
 
+const SHOP := preload("res://scenes/ui/skins.tscn")
+
 @onready var cards: GridContainer = $Ui/Cards
 
 
 func _ready() -> void:
 	$Ui/Back.pressed.connect(Levels.fade_to.bind(self, Levels.MENU))
+	$Ui/Mode.pressed.connect(_change_mode)
+	$Ui/Skins.pressed.connect(_open_shop)
+	_show_values()
 	for i in Levels.LIST.size():
 		cards.add_child(_card(i))
 	cards.get_child(0).grab_focus()
@@ -20,6 +25,27 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Levels.fade_to(self, Levels.MENU)
+
+
+func _change_mode() -> void:
+	Levels.store("mode", "hard", not Levels.is_hard())
+	_show_values()
+
+
+func _show_values() -> void:
+	$Ui/Mode.text = "Hard" if Levels.is_hard() else "Easy"
+	$Ui/Diamonds/Row/Count.text = "x %d" % Skins.diamonds()
+
+
+# Hiding the buttons also keeps the arrow keys inside the shop.
+func _open_shop() -> void:
+	var shop := SHOP.instantiate()
+	shop.closed.connect(func() -> void:
+		$Ui.visible = true
+		_show_values()
+		$Ui/Skins.grab_focus())
+	$Ui.visible = false
+	add_child(shop)
 
 
 func _card(index: int) -> Button:

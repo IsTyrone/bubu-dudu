@@ -10,7 +10,7 @@ extends ProgressBar
 func _ready() -> void:
 	visible = goal != null
 	set_process(visible)
-	$Halfway.visible = checkpoint != null
+	$Halfway.visible = checkpoint != null and not Levels.is_hard()
 
 
 func _process(_delta: float) -> void:

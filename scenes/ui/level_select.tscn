@@ -18,9 +18,25 @@
 [ext_resource type="Script" path="res://scripts/levels/ground.gd" id="16_77me6"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="17_55e0t"]
 
+[ext_resource type="Texture2D" path="res://assets/world/diamond.png" id="diamond"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ebw8u"]
 shader = ExtResource("8_112fn")
 shader_parameter/amount = null
+
+[sub_resource type="StyleBoxFlat" id="counter"]
+content_margin_left = 16.0
+content_margin_right = 26.0
+bg_color = Color(0.36, 0.27, 0.25, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.92, 0.7, 0.9)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
 
 [node name="LevelSelect" type="Node2D" unique_id=1804690333]
 script = ExtResource("1_n1411")
@@ -259,14 +275,16 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -905.0
+offset_left = -1135.0
 offset_top = -325.0
-offset_right = 905.0
+offset_right = 1135.0
+grow_horizontal = 2
+grow_vertical = 2
 offset_bottom = 335.0
 theme = ExtResource("17_55e0t")
 theme_override_constants/h_separation = 30
 theme_override_constants/v_separation = 40
-columns = 4
+columns = 5
 
 [node name="Back" type="Button" parent="Ui" unique_id=1784973584]
 offset_left = 50.0
@@ -276,3 +294,50 @@ offset_bottom = 132.0
 pivot_offset = Vector2(105, 46)
 theme = ExtResource("17_55e0t")
 text = "Back"
+
+[node name="Mode" type="Button" parent="Ui"]
+offset_left = 290.0
+offset_top = 40.0
+offset_right = 530.0
+offset_bottom = 132.0
+theme = ExtResource("17_55e0t")
+text = "Easy"
+
+[node name="Skins" type="Button" parent="Ui"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 40.0
+offset_right = -50.0
+offset_bottom = 132.0
+theme = ExtResource("17_55e0t")
+text = "Skins"
+
+[node name="Diamonds" type="PanelContainer" parent="Ui"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -310.0
+offset_top = 46.0
+offset_right = -310.0
+offset_bottom = 126.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("counter")
+
+[node name="Row" type="HBoxContainer" parent="Ui/Diamonds"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Ui/Diamonds/Row"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("diamond")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Ui/Diamonds/Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_outline_color = Color(0.32156864, 0.1882353, 0.11764706, 1)
+theme_override_constants/outline_size = 14
+text = "x 0"
+vertical_alignment = 1

@@ -6,6 +6,9 @@ var failed := 0
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_settings.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	await ticks(5)
 	var music := root.get_node("Music")
 	music.save_path = "user://test_settings.cfg" # never the real settings

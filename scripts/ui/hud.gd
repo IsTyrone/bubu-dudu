@@ -4,13 +4,25 @@ const SETTINGS := preload("res://scenes/ui/settings.tscn")
 
 var coins := 0
 var bump: Tween
+var diamonds: Control
 
 @onready var counter: Control = $Coins
-@onready var label: Label = $Coins/Count
 
 
 func _ready() -> void:
 	$Pause.pressed.connect(pause)
+	diamonds = counter.duplicate() # the same look, on the other side, under the progress bar
+	diamonds.name = "Diamonds"
+	diamonds.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	diamonds.position = Vector2(110, 124)
+	diamonds.get_node("Icon").texture = preload("res://assets/world/diamond.png")
+	add_child(diamonds)
+	var box: StyleBoxFlat = $Coins/Panel.get_theme_stylebox("panel").duplicate()
+	box.bg_color = Color(0.36, 0.27, 0.25, 0.92) # the Christmas lights don't shine through
+	for what: Control in [counter, diamonds]:
+		what.get_node("Panel").add_theme_stylebox_override("panel", box)
+	_show_count(counter, 0)
+	_show_count(diamonds, Skins.diamonds())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -33,9 +45,35 @@ func pause() -> void:
 
 func add_coin() -> void:
 	coins += 1
-	label.text = "x %d" % coins
+	_show_count(counter, coins)
+	_bump(counter)
+
+
+# Saved straight away, so it is kept even if the level isn't finished.
+func add_diamond() -> void:
+	Skins.earn(1)
+	_show_count(diamonds, Skins.diamonds())
+	_bump(diamonds)
+
+
+# The box is as wide as the number needs. The coins grow to the left, as they are at the right edge.
+func _show_count(what: Control, count: int) -> void:
+	var number: Label = what.get_node("Count")
+	number.text = "x %d" % count
+	var width := 78.0 + number.get_minimum_size().x
+	var left := 176.0 - width if what == counter else 0.0
+	what.get_node("Icon").position.x = left
+	number.position.x = left + 78.0
+	what.get_node("Panel").position.x = left - 14.0
+	what.get_node("Panel").size.x = width + 38.0
+	what.pivot_offset.x = left + width / 2.0
+
+
+func _bump(what: Control) -> void:
 	if bump:
 		bump.kill()
-	counter.scale = Vector2.ONE * 1.3
+		counter.scale = Vector2.ONE
+		diamonds.scale = Vector2.ONE
+	what.scale = Vector2.ONE * 1.3
 	bump = create_tween()
-	bump.tween_property(counter, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	bump.tween_property(what, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

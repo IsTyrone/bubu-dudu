@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/bird_fly.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("1")
+region = Rect2(320, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("1")
+region = Rect2(640, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk3"]
+atlas = ExtResource("1")
+region = Rect2(960, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk4"]
+atlas = ExtResource("1")
+region = Rect2(1280, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk5"]
+atlas = ExtResource("1")
+region = Rect2(1600, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk6"]
+atlas = ExtResource("1")
+region = Rect2(1920, 0, 320, 320)
+
+[sub_resource type="AtlasTexture" id="walk7"]
+atlas = ExtResource("1")
+region = Rect2(2240, 0, 320, 320)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk7")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 16.0
+}]

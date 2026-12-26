@@ -13,9 +13,9 @@ config_version=5
 config/name="Bubu & Dudu"
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.8")
-config/icon="res://icon.png"
 boot_splash/bg_color=Color(1, 0.7882353, 0.8509804, 1)
 boot_splash/image="res://assets/ui/loading.png"
+config/icon="res://icon.png"
 
 [autoload]
 

@@ -1,6 +1,7 @@
-class_name SantaHat
+class_name Hat
 extends Sprite2D
-# Sits on the head of the animated sprite it is a child of. tools/make_christmas.py measured where the head is in every frame.
+# The Santa hat at Christmas, on the animated Bubu or Dudu it is a child of. Not on top of an outfit from the shop.
+# tools/make_christmas.py measured where the head is in every frame.
 
 const SPOTS: JSON = preload("res://assets/characters/hat_spots.json")
 
@@ -12,9 +13,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	# Bubu and Dudu together have no spots: Bubu wears a hat in the picture already.
+	# Bubu and Dudu together have no spots: Bubu wears a hat in the picture already. Outfits have none either.
 	var who := bear.sprite_frames.resource_path.get_file().get_slice("_", 0) # "bubu" or "dudu"
-	visible = SPOTS.data.has(who)
+	visible = SPOTS.data.has(who) and get_node("/root/Christmas").on
 	if not visible:
 		return
 	var spot: Array = SPOTS.data[who][bear.animation][bear.frame] # x, y, tilt, size

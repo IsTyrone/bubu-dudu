@@ -1,13 +1,18 @@
 extends SceneTree
-# Takes the pictures for the level select screen. Run it again after changing a level (it opens a window for a moment):
+# Takes the pictures for the level select screen. Run it again after changing a level (it opens a window for a moment). Add "-- 9" for only level 9:
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --path . --script res://tools/make_level_pictures.gd
 
-const VIEW := [14.0, 33.0, 46.0, 31.0, 38.0, 34.0, 35.0, 26.0] # the column to show, for each level
+const VIEW := [14.0, 33.0, 46.0, 31.0, 38.0, 34.0, 35.0, 26.0, 133.5] # the column to show, for each level
 
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("res://assets/levels")
+	await process_frame
+	root.get_node("Christmas").on = false # the pictures are for the whole year
+	var only := OS.get_cmdline_user_args()
 	for i in Levels.LIST.size():
+		if not only.is_empty() and int(only[0]) != i + 1:
+			continue
 		var level: Node = load(Levels.LIST[i].scene).instantiate()
 		level.get_node("Hud").visible = false
 		root.add_child(level)

@@ -63,6 +63,10 @@ func _init() -> void:
 	_cactus()
 	_petal()
 	_icons()
+	_diamond()
+	_bird()
+	_dragon()
+	_toilet()
 	quit()
 
 
@@ -431,6 +435,146 @@ func _tree(x: float, y: float, size: float, light: String, dark: String, trunk: 
 			s += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [c[0], c[1], c[2], light]
 		s += "</g>"
 	return s
+
+
+# ---------------------------------------------------------------- diamond, flying enemies, toilet
+
+func _diamond() -> void:
+	_save("world/diamond", 128, 128,
+		'<path d="M36 18 H92 L120 50 L64 116 L8 50 Z" fill="%s" stroke="%s" stroke-width="9" stroke-linejoin="round"/>' % [_down("#b8f4ff", "#3aa8ee", 18, 116), LINE]
+		+ '<path d="M36 18 L44 50 L64 116 L84 50 L92 18 L64 50 Z" fill="#ffffff" opacity="0.35"/>'
+		+ '<path d="M12 50 H116 M36 20 L44 50 L64 112 L84 50 L92 20 M44 50 L64 20 L84 50" fill="none" stroke="#1f78c4" stroke-width="3.5" stroke-linejoin="round" opacity="0.75"/>'
+		+ '<path d="M27 42 L41 26" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>')
+
+
+# Strips of 320 px frames facing right, drawn like Kuku and Febri: flat colours, a thin brown outline, dots for eyes.
+const INK := 'stroke="#4a241d" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"'
+const FLAPS := 8
+
+
+func _face(left: float, right: float, y: float, cheeks: String) -> String:
+	return ('<g stroke="none"><ellipse cx="%f" cy="%f" rx="17" ry="14" fill="%s"/><ellipse cx="%f" cy="%f" rx="13" ry="14" fill="%s"/><circle cx="%f" cy="%f" r="7.5" fill="#4a241d"/><circle cx="%f" cy="%f" r="7.5" fill="#4a241d"/></g>'
+		% [left - 22, y + 24, cheeks, right + 20, y + 24, cheeks, left, y, right, y])
+
+
+func _bird() -> void:
+	var s := ""
+	for i in FLAPS:
+		var a := TAU * i / FLAPS
+		var flap := sin(a) # 1 = wings up
+		var puff := 1.0 + 0.035 * sin(a + 0.9)
+		s += '<g transform="translate(%d %f) translate(160 210) rotate(%f) scale(%f %f) translate(-160 -210)" %s>' % [i * 320, 7.0 * sin(a + 0.5), 2.5 * sin(a + 1.2), puff, 2.0 - puff, INK]
+		s += '<g transform="rotate(%f 84 214)"><path d="M92 196 Q60 176 40 186 Q34 198 52 204 Q34 210 40 224 Q62 236 94 226 Z" fill="#7fbfe8"/></g>' % (8.0 * sin(a + 2.4)) # tail
+		s += '<g transform="rotate(%f 196 196)"><path d="M190 200 Q200 146 232 138 Q250 146 238 172 Q230 196 206 210 Z" fill="#7fbfe8"/></g>' % (-34.0 * flap + 24.0) # the wing behind
+		s += '<path d="M146 286 q-2 12 -10 15 M146 286 q1 12 6 16 M182 286 q-2 12 -10 15 M182 286 q1 12 6 16" fill="none" stroke="#e59a3c"/>'
+		s += '<path d="M150 124 Q138 98 154 88 Q160 98 160 110 Q168 90 184 94 Q184 110 172 124 Z" fill="#a9daf5"/>' # tuft
+		s += '<path d="M72 206 C70 152 108 118 164 118 C222 118 254 154 254 204 C254 258 218 290 162 290 C106 290 74 258 72 206 Z" fill="#a9daf5"/>'
+		s += '<path d="M116 268 C122 234 160 224 190 226 C222 228 240 238 240 250 C222 278 196 287.500 162 287.500 C144 287.500 128 282 116 268 Z" fill="#fffaf0" stroke="none"/>'
+		s += _face(158, 214, 188, "#ffb9b3")
+		s += '<path d="M174 196 Q188 188 202 197 Q196 214 186 214 Q177 212 174 196 Z" fill="#ffc466" stroke-width="4"/><path d="M175 200 Q188 205 201 200" fill="none" stroke-width="3.2"/>'
+		s += '<path d="M144 172 l16 5 M224 172 l-14 5" fill="none" stroke-width="4"/>'
+		s += '<g transform="rotate(%f 128 212)"><path d="M136 204 Q112 178 74 184 Q56 192 66 208 Q58 218 74 226 Q76 238 94 238 Q124 242 140 222 Z" fill="#8ecbf0"/><path d="M84 208 Q94 206 102 210 M88 224 Q98 220 106 223" fill="none" stroke-width="3.4"/></g></g>' % (52.0 * flap - 6.0)
+	_save("characters/bird_fly", 320 * FLAPS, 320, s)
+
+
+# An arm or leg, in two layers, so that it can grow out of the body without a line between them.
+func _limb(from: Vector2, to: Vector2, width: float, color: String) -> String:
+	return '<path d="M%f %f L%f %f" fill="none" stroke="%s" stroke-width="%f" stroke-linecap="round"/>' % [from.x, from.y, to.x, to.y, color, width]
+
+
+# Walks like Bubu, Dudu and Febri: the legs cross under a body that bobs, and the arms swing the other way.
+# step: where in the walk (0 to TAU); at 0 the near leg is in front. lean: degrees. mouth: 0 smiling, 1 cheeks full, 2 breathing fire.
+func _dragon_frame(at: int, step: float, lean: float, mouth: int, walking: float) -> String:
+	const DARK := "#4a241d"
+	var skin := "#a9d99b"
+	var orange := "#f9bd7a"
+	var bob := 4.5 * walking * cos(step * 2.0) # lowest when both feet are down
+	var upper := '<g transform="translate(%f %f) rotate(%f 160 270)">' % [2.0 * walking, bob, lean + walking * (3.0 + 2.5 * cos(step))]
+	var s := '<g transform="translate(%d 0)" %s>' % [at * 320, INK]
+	s += upper
+	s += '<g transform="rotate(%f 112 252)"><path d="M120 232 Q82 254 62 230 Q54 216 58 202 L42 206 Q42 184 62 170 Q82 184 82 202 L72 202 Q72 218 84 222 Q100 224 114 206 Z" fill="%s"/><path d="M42 206 Q42 184 62 170 Q82 184 82 202 Q62 212 42 206 Z" fill="%s"/></g>' % [9.0 * walking * sin(step - 0.6), skin, orange]
+	s += '<g transform="rotate(%f 120 206)"><path d="M126 212 Q112 168 68 162 Q58 164 62 174 Q70 180 68 190 Q80 188 86 200 Q98 198 104 212 Q114 210 126 218 Z" fill="%s"/></g>' % [9.0 * sin(step * 2.0) - 4.0, orange]
+	var arms := [] # near, far: where the paws are
+	for side: float in [1.0, -1.0]:
+		var swing := deg_to_rad(side * 52.0 * walking * cos(step) + (0.0 if walking else side * 16.0) - 8.0 * walking)
+		arms.append(Vector2(-sin(swing), cos(swing)) * 31.0)
+	var far_arm := Vector2(196, 207)
+	for look: Array in [[DARK, 28.6], [skin, 19.4]]:
+		s += _limb(far_arm, far_arm + arms[1], look[1], look[0])
+	s += "</g>"
+	var legs := [] # near, far: hip and foot
+	for side: float in [1.0, -1.0]:
+		var foot := Vector2(160 + (side * 32.0 * cos(step) if walking else side * -21.0), 288.0 - 15.0 * walking * maxf(-side * sin(step), 0.0)) # lifted on its way forward
+		legs.append([Vector2(160 - side * 5.0 + (0.0 if walking else side * -14.0), 252 + bob), foot])
+	var layers := ["", ""]
+	for leg in 2:
+		for look: Array in [[0, DARK, 4.6], [1, skin, 0.0]]:
+			var foot: Vector2 = legs[leg][1]
+			layers[look[0]] += _limb(legs[leg][0], foot, 25.0 + 2.0 * look[2], look[1])
+			layers[look[0]] += '<ellipse cx="%f" cy="%f" rx="%f" ry="%f" fill="%s" stroke="none"/>' % [foot.x + 5.0, foot.y + 1.5, 17.0 + look[2], 11.5 + look[2], look[1]]
+		if leg == 0: # the far leg comes first in the picture, so that the near one covers it
+			layers.append_array(layers.slice(0, 2))
+			layers[0] = ""
+			layers[1] = ""
+	s += layers[0] + layers[1]
+	var body := '<path d="M124 178 C108 206 101 236 107 256 C112 272 132 278 160 278 C188 278 207 272 212 256 C218 236 211 206 197 178 Z" fill="%s" stroke="%s" stroke-width="%s"/>'
+	s += layers[2] + upper + body % [DARK, DARK, "9.2"] + "</g>" + layers[3] + upper + body % [skin, "none", "0"]
+	s += '<path d="M150 194 C139 218 139 244 149 262 Q175 268 201 260 C210 240 206 214 196 192 Z" fill="#fff3d2" stroke="none"/><path d="M146 219 Q174 225 205 218 M146 242 Q174 248 206 241" fill="none" stroke="#e8cf9c" stroke-width="3.6"/>'
+	var near_arm := Vector2(127, 207)
+	for look: Array in [[DARK, 28.6], [skin, 19.4]]:
+		s += _limb(near_arm, near_arm + arms[0], look[1], look[0])
+	s += '<circle cx="126" cy="203" r="15" fill="%s" stroke="none"/>' % skin # no line at the shoulder
+	s += '<g transform="rotate(%f 160 190)">' % (3.2 * walking * cos(step - 0.8) - 2.0 * walking)
+	s += '<path d="M92 86 q-24 -8 -30 8 q2 15 20 17 Z M76 116 q-24 -2 -27 14 q6 14 25 10 Z M74 148 q-21 4 -18 19 q9 9 26 0 Z" fill="%s"/>' % orange
+	s += '<path d="M112 70 Q98 44 110 26 Q130 34 140 60 Z M196 58 Q202 32 222 24 Q232 46 222 70 Z" fill="#fff3d2"/>'
+	s += '<path d="M72 130 C70 80 106 52 162 52 C220 52 248 86 248 126 C250 136 262 144 261 160 C258 184 232 191 200 192 L122 192 C88 190 74 164 72 130 Z" fill="%s"/>' % skin
+	s += _face(162, 222, 132, "#ffaa9c")
+	s += '<path d="M147 113 l17 6 M236 113 l-15 6" fill="none" stroke-width="4"/><circle cx="188" cy="143" r="2.6" fill="#4a241d" stroke="none"/><circle cx="198" cy="143" r="2.600" fill="#4a241d" stroke="none"/>'
+	s += ['<path d="M179 156 q3 8 9 5 q4 -2 5 -6 q1 4 5 6 q6 3 9 -5" fill="none" stroke-width="4"/><path d="M182 162 l4 7 l4 -6 Z" fill="#ffffff" stroke-width="3"/>',
+		'<circle cx="193" cy="161" r="4.5" fill="#4a241d" stroke="none"/><path d="M140 150 q-9 12 2 24 M246 150 q9 12 -1 24" fill="none" stroke-width="3.6"/>',
+		'<ellipse cx="196" cy="164" rx="18" ry="15" fill="#8f2f35"/><ellipse cx="198" cy="172" rx="10" ry="5.5" fill="#ff8f8a" stroke="none"/>'][mouth]
+	return s + "</g></g></g>"
+
+
+func _dragon() -> void:
+	var s := ""
+	for i in FLAPS:
+		s += _dragon_frame(i, TAU * i / FLAPS, 0.0, 0, 1.0)
+	_save("characters/dragon_walk", 320 * FLAPS, 320, s)
+	s = ""
+	var blow := [[-4, 1], [-9, 1], [8, 2], [11, 2], [9, 2], [3, 0]] # leans back, then blows
+	for i in blow.size():
+		s += _dragon_frame(i, 0.5 * i, blow[i][0], blow[i][1], 0.0)
+	_save("characters/dragon_fire", 320 * blow.size(), 320, s)
+	_save("effects/fireball", 128, 96, # flies to the right
+		'<path d="M84 12 Q120 16 119 48 Q120 80 84 84 Q52 86 10 72 Q28 66 34 58 Q18 54 8 42 Q28 43 36 35 Q30 28 18 20 Q54 9 84 12 Z" fill="#ff9d6b" stroke="#4a241d" stroke-width="5" stroke-linejoin="round"/><path d="M86 26 Q108 28 107 49 Q107 70 84 71 Q64 70 48 60 Q58 54 56 47 Q58 34 86 26 Z" fill="#ffdf87"/><circle cx="90" cy="49" r="10" fill="#fffbe6"/>')
+
+
+# Traced from the toilet in dudu_pooping.gif, in that picture's own coordinates (172 x 200), so that Dudu fits on it exactly.
+func _toilet_picture() -> String:
+	var line := 'stroke="#7f8a90" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
+	var foot := ('<g %s><path d="M84 180 Q92 198 80 207 H160 Q152 194 158 174 Z" fill="#dfeef3"/><path d="M68 208 Q68 202 78 202 H160 Q170 202 170 208 V211 Q170 216 160 216 H78 Q68 216 68 211 Z" fill="#eef8fb"/>' % line
+		+ '<circle cx="80" cy="209" r="2.2" fill="#b9c6cc" stroke-width="1.5"/><circle cx="158" cy="209" r="2.2" fill="#b9c6cc" stroke-width="1.5"/></g>')
+	return foot + ('<g %s><path d="M150 131 L158 129 L168 133 Q169 146 166 158 L158 178 Q154 184 144 187 Q122 196 102 196 Q82 195 73 182 Q64 170 58 154 L120 130 Z" fill="#eef8fb"/>' % line
+		+ '<path d="M158 137 L168 133 M153 160 L150 182" fill="none"/>'
+		+ '<path d="M126 147 C112 116 118 82 142 78 C160 76 168 92 164 112 L154 152 Z" fill="#dfeef3"/><path d="M126 146 C113 116 119 85 139 81 C154 79 161 92 158 110 L149 149 Z" fill="#f7fdff"/>' # the lid
+		+ '<g transform="rotate(-8 105 155)"><ellipse cx="105" cy="159" rx="49" ry="18.500" fill="#dfeef3"/><ellipse cx="105" cy="154" rx="49" ry="18.500" fill="#ffffff"/><ellipse cx="103" cy="154" rx="32" ry="10.500" fill="#bfe3ef"/></g></g>')
+
+
+func _toilet() -> void:
+	# It stands on a stone slab let into the grass
+	var slab := '<ellipse cx="117" cy="220" rx="96" ry="15" fill="#3a2412" opacity="0.28"/><g stroke="#75665a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'
+	slab += '<path d="M34 218 H200 V225 Q200 231 193 231 H41 Q34 231 34 225 Z" fill="#a89a8c"/><path d="M54 200 H180 Q184 200 187 204 L199 215 Q202 221 195 221 H39 Q32 221 35 215 L47 204 Q50 200 54 200 Z" fill="#d9cfc2"/>'
+	slab += '<path d="M94 201 L86 220 M140 201 L148 220 M41 210.500 H193" fill="none" stroke="#b3a597" stroke-width="2"/></g><ellipse cx="119" cy="214.500" rx="62" ry="5" fill="#3a2412" opacity="0.3"/>'
+	_save("world/toilet", 672, 717, '<g transform="scale(3) translate(26 0)">%s</g>' % (slab + _toilet_picture()))
+	# The roll that flies to him, like the one in his paws
+	_save("world/paper", 84, 84, '<g transform="scale(1.2)" %s><path d="M8 14 V54 Q8 62 35 62 Q62 62 62 54 V14 Z" fill="#ffffff"/><ellipse cx="35" cy="14" rx="27" ry="8" fill="#ffffff"/><ellipse cx="35" cy="14" rx="9" ry="3" fill="#9c9c9c" stroke="none"/><path d="M46 28 v5 M46 40 v5 M46 52 v4" stroke-width="3"/></g>' % INK)
+	# What Dudu is thinking of
+	var cloud := ""
+	for look: Array in [[4, "#4a241d"], [0, "#ffffff"]]:
+		for p: Array in [[62, 78, 44], [112, 58, 48], [162, 76, 46], [84, 120, 44], [140, 122, 46], [62, 186, 14], [44, 214, 8]]:
+			cloud += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [p[0], p[1], p[2] + look[0], look[1]]
+	_save("ui/thought", 220, 230, cloud + '<g transform="translate(2 -42) scale(0.95)">%s</g>' % _toilet_picture())
 
 
 # ---------------------------------------------------------------- helpers

@@ -27,6 +27,9 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="22_osq7y"]
 [ext_resource type="Texture2D" path="res://assets/effects/petal.png" id="23_e1ou4"]
 
+[ext_resource type="PackedScene" path="res://scenes/characters/bird.tscn" id="bird"]
+[ext_resource type="PackedScene" path="res://scenes/characters/dragon.tscn" id="dragon"]
+
 [sub_resource type="Gradient" id="Gradient_fptmo"]
 offsets = PackedFloat32Array(0, 1, 0.35)
 colors = PackedColorArray(0.11372549, 0.2901961, 0.36862746, 0, 0.07058824, 0.15686275, 0.23529412, 0.95, 0.11372549, 0.2901961, 0.36862746, 0.75)
@@ -1443,6 +1446,15 @@ position = Vector2(10032, 1056)
 
 [node name="Febri15" parent="Enemies" unique_id=2043329699 instance=ExtResource("21_7g0up")]
 position = Vector2(12144, 1152)
+
+[node name="Bird1" parent="Enemies" instance=ExtResource("bird")]
+position = Vector2(3312, 1018)
+
+[node name="Bird2" parent="Enemies" instance=ExtResource("bird")]
+position = Vector2(9744, 922)
+
+[node name="Dragon1" parent="Enemies" instance=ExtResource("dragon")]
+position = Vector2(4752, 672)
 
 [node name="Player" parent="." unique_id=2075846270 instance=ExtResource("22_osq7y")]
 position = Vector2(240, 1152)

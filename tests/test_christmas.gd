@@ -6,6 +6,9 @@ var failed := 0
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_christmas.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	await ticks(2)
 	var christmas := root.get_node("Christmas")
 	for day: Array in [[11, 30, false], [12, 1, true], [12, 31, true], [1, 6, true], [1, 7, false], [7, 6, false]]:
@@ -20,14 +23,14 @@ func _initialize() -> void:
 		var snows := int(current_scene.has_node("Christmas/Snow"))
 		var falling := current_scene.get_node_or_null("Falling/Bits")
 		snows += int(falling != null and falling.texture == christmas.SNOW)
-		check(hats() == 1 and snows == 1, "%s has one hat and one snowfall" % level.name)
+		check(hats() == (1 if level.scene.contains("level_9") else 2) and snows == 1, "%s has a hat for each bear and one snowfall" % level.name)
 
 	var player: Player = current_scene.get_node("Player")
-	var hat: SantaHat = player.sprite.find_children("*", "SantaHat", true, false)[0]
+	var hat: Hat = player.sprite.find_children("*", "Hat", true, false)[0]
 	for stats: CharacterStats in player.characters.slice(0, 2):
 		var who := stats.frames.resource_path.get_file().get_slice("_", 0)
 		for anim in stats.frames.get_animation_names():
-			var spots: Array = SantaHat.SPOTS.data[who].get(anim, [])
+			var spots: Array = Hat.SPOTS.data[who].get(anim, [])
 			check(spots.size() == stats.frames.get_frame_count(anim), "%s %s: a place for the hat in every picture" % [who, anim])
 	player.set_physics_process(false)
 	player.sprite.pause()
@@ -64,7 +67,7 @@ func open(scene: String) -> void:
 
 
 func hats() -> int:
-	return current_scene.find_children("*", "SantaHat", true, false).size()
+	return current_scene.find_children("*", "Hat", true, false).filter(func(hat: Hat) -> bool: return hat.visible).size()
 
 
 func ticks(n: int) -> void:

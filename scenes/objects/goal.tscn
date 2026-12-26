@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/objects/goal.gd" id="1_goal"]
 [ext_resource type="Texture2D" path="res://assets/world/flag.png" id="2_flag"]
 [ext_resource type="Shader" path="res://assets/world/sway.gdshader" id="3_sway"]
+[ext_resource type="SpriteFrames" path="res://characters/dudu_frames.tres" id="4_dudu"]
+[ext_resource type="Texture2D" path="res://assets/effects/heart.png" id="5_heart"]
+[ext_resource type="AudioStream" path="res://assets/sounds/kiss.wav" id="6_kiss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_goal"]
 size = Vector2(60, 900)
@@ -10,6 +13,20 @@ size = Vector2(60, 900)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_goal"]
 shader = ExtResource("3_sway")
 shader_parameter/amount = 7.0
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="shade"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.1, 0.15, 0.05, 0.5, 0.1, 0.15, 0.05, 0.38, 0.1, 0.15, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow"]
+gradient = SubResource("shade")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Goal" type="Area2D"]
 collision_layer = 0
@@ -24,3 +41,37 @@ material = SubResource("ShaderMaterial_goal")
 texture = ExtResource("2_flag")
 centered = false
 offset = Vector2(-66, -336)
+
+[node name="Partner" type="AnimatedSprite2D" parent="."]
+position = Vector2(170, 0)
+scale = Vector2(0.44, 0.44)
+sprite_frames = ExtResource("4_dudu")
+animation = &"idle"
+offset = Vector2(0, -142)
+flip_h = true
+
+[node name="Shadow" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(2.7, 0.4)
+texture = SubResource("shadow")
+
+[node name="Kiss" type="CPUParticles2D" parent="."]
+z_index = 1
+emitting = false
+amount = 7
+texture = ExtResource("5_heart")
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.6
+direction = Vector2(0, -1)
+spread = 40.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 80.0
+initial_velocity_max = 190.0
+scale_amount_min = 0.3
+scale_amount_max = 0.7
+color_ramp = SubResource("fade")
+
+[node name="KissSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_kiss")
+volume_db = -6.0

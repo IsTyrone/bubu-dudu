@@ -2,12 +2,17 @@ class_name Coin
 extends Area2D
 # Drop scenes/coin.tscn anywhere in a level.
 
+var diamond := false # one to spend on skins, from a question block
+
 @onready var sprite: Sprite2D = $Sprite
 @onready var size := sprite.scale
 var time := 0.0
 
 
 func _ready() -> void:
+	if diamond:
+		sprite.texture = preload("res://assets/world/diamond.png")
+		$Sound.pitch_scale = 1.5
 	time = position.x / 300.0 # neighbours spin one after another, like a wave
 	body_entered.connect(_on_body_entered)
 
@@ -34,7 +39,7 @@ func pop_out() -> void:
 func _collect() -> void:
 	set_deferred("monitoring", false)
 	set_process(false)
-	get_tree().call_group("hud", "add_coin")
+	get_tree().call_group("hud", "add_diamond" if diamond else "add_coin")
 	$Sparkles.restart()
 	$Sound.play()
 	sprite.scale = size

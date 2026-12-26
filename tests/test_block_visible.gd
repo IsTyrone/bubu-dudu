@@ -4,6 +4,9 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_block_visible.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	var level: Node = load("res://scenes/levels/level_1.tscn").instantiate()
 	level.get_node("Enemies").free() # tested in test_enemy.gd
 	level.get_node("Goal").free() # tested in test_levels.gd

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/characters/dragon.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://characters/dragon_frames.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/sounds/fire.wav" id="4"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(84, 104)
+
+[node name="Dragon" instance=ExtResource("1")]
+script = ExtResource("2")
+speed = 0.9
+attack = "fire"
+
+[node name="Shape" parent="." index="0"]
+position = Vector2(0, -52)
+shape = SubResource("body")
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("3")
+
+[node name="FireSound" type="AudioStreamPlayer" parent="." index="2"]
+stream = ExtResource("4")
+volume_db = -9.0

@@ -18,6 +18,7 @@
   <img src="assets/levels/6.png" width="24%" alt="Cherry Blossoms">
   <img src="assets/levels/7.png" width="24%" alt="Sandy Desert">
   <img src="assets/levels/8.png" width="24%" alt="Northern Lights">
+  <img src="assets/levels/9.png" width="24%" alt="Dudu Gotta Go!">
 </p>
 
 **Contents:** [Why I made this](#why-i-made-this) · [Features](#features) · [Controls](#controls) · [Phones and tablets](#phones-and-tablets) · [System requirements](#system-requirements) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [Credits](#credits) · [License](#license)
@@ -30,12 +31,15 @@ This project is only a showcase of my development and prompt engineering skills.
 
 ## Features
 
-- **Eight levels**, each with its own look, from a sunny meadow to the northern lights
+- **Nine levels**, each with its own look, from a sunny meadow to the northern lights, and a special one where Dudu has to reach the toilet in time, and Bubu throws him the paper
 - **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
-- **Two enemies**, Kuku and Febri, to jump on or punch
+- **Four enemies** to jump on or punch: Kuku, Febri, birds that swoop down and dragons that breathe fire
+- **Easy and hard mode**: hard has faster enemies, more fire and no checkpoint, but twice the chance of a diamond
+- **Diamonds**, sometimes hidden in question blocks, which buy six outfits each for Bubu and Dudu in the skin shop. They wear them on every move, and Dudu the bee sips his lemonade when he stands still
+- **A kiss at the flag**: the other bear waits there, Bubu jumps into Dudu's arms, and they tumble into the grass
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
-- **A checkpoint** halfway through every level, also marked on the progress bar
+- **A checkpoint** halfway through every level in easy mode, also marked on the progress bar
 - Sound effects, made from scratch by `tools/make_sounds.py`, except for the cry
 - A pause window, which also opens by itself when you switch to another app, and settings for volume, mute and music
 - **Christmas decorations** from December 1 to January 6: Santa hats and capes, snow, blinking lights, a tree at every flag, a snowy main menu and a Christmas song
@@ -56,7 +60,7 @@ This project is only a showcase of my development and prompt engineering skills.
 
 Volume, mute and music are behind the gear on the main menu, and in the pause window.
 
-Each level has a small flag halfway. Once you touch it, falling brings you back there instead of to the start.
+In easy mode, each level has a small flag halfway. Once you touch it, falling brings you back there instead of to the start.
 
 ## Phones and tablets
 
@@ -67,7 +71,7 @@ The game fits every iPhone and iPad that can run iOS or iPadOS 16.4, from the iP
 
 ## System requirements
 
-The game runs in the browser, so there is nothing to install. The first visit downloads about 25 MB.
+The game runs in the browser, so there is nothing to install. The first visit downloads about 34 MB.
 
 **To play without internet,** open the game once while online and wait for the "Saved!" message. On an iPhone or iPad, add it to the Home Screen first and open it from there. A new version is downloaded while you play and starts the next time you open the game.
 
@@ -105,7 +109,7 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 | Shader | Godot shading language | Plants and flags that sway in the wind |
 | Web version | WebAssembly, HTML5 and JavaScript | Godot's single-threaded web export, so it needs no special server settings |
 | World art | SVG written by GDScript | Skies, hills, tiles, plants and buttons are drawn by code and saved as PNG |
-| Character art | Python 3 with Pillow, NumPy and SciPy | Cuts the characters out of GIFs, cleans up their lines and colors, and lines them up as sprite sheets |
+| Character art | Python 3 with Pillow, NumPy and SciPy | Cuts the characters and outfits out of GIFs, cleans up their lines and colors, and lines them up as sprite sheets |
 | Local web server | Node.js | One small file for trying the web version, with no packages to install |
 | Tests | GDScript, run by Godot without a window | Checks the rules and plays every level from start to finish |
 | Hosting | GitHub Pages | Serves the `docs` folder |
@@ -118,9 +122,10 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 - **Songs** are played equally loud, using measurements made by `tools/song_loudness.py`. After adding a song, run it and put the number in `music.gd`.
 - **Slow devices** get less snow, leaves and petals: `light_mode.gd` thins them out if the game stays below 40 pictures per second for a few seconds.
 - **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
-- **Level layouts** for 2 to 8 began as short plans in `make_levels.gd`, which built the scenes. They can be edited by hand afterwards, and the tool never overwrites a level that exists.
+- **Level layouts** for 2 to 9 began as short plans in `make_levels.gd`, which built the scenes. They can be edited by hand afterwards, and the tool never overwrites a level that exists.
 - **Any screen shape** is filled by showing more of the world instead of black bars: more sky on an iPad, more to the sides on a phone. Phones also get a closer view, and the smallest ones the closest.
 - **Christmas** is added on top when a screen opens, by `christmas.gd`, if the date on the device is in season. The levels themselves are not changed, so the game goes back to normal by itself. The Santa hat follows the head using positions measured in every picture.
+- **Outfits** are cut out of GIFs and fitted onto the bears' normal animations by `make_skins.py` and `dress_bears.py`, which also redraws every outline in one color and thickness. The shop shows the original pictures.
 - **Touch buttons** are sized in inches rather than pixels, and stay clear of camera cut-outs. Touching the screen brings them up, and pressing a key puts them away.
 
 ## Project structure
@@ -137,16 +142,16 @@ bubu-dudu/
 │   └── world/            Skies, hills, plants, coin and flag
 ├── characters/           Animations, and the speed and jump of each bear and of the two together
 ├── scenes/
-│   ├── characters/       Player, Kuku (enemy) and Febri
-│   ├── levels/           Levels 1 to 8
-│   ├── objects/          Coin, checkpoint and flag
-│   └── ui/               Menus, settings, progress bar, pause and touch buttons
+│   ├── characters/       Player, Kuku (enemy), Febri, bird, dragon and fireball
+│   ├── levels/           Levels 1 to 9
+│   ├── objects/          Coin, checkpoint, flag and toilet
+│   └── ui/               Menus, settings, skin shop, progress bar, pause and touch buttons
 ├── scripts/
 │   ├── audio/            Music and sound settings
 │   ├── characters/       Player, enemies and camera
-│   ├── levels/           Level list, scores and ground
-│   ├── objects/          Coin, checkpoint and flag
-│   └── ui/               Menus, counters and touch controls
+│   ├── levels/           Level list, scores, skins and ground
+│   ├── objects/          Coin, checkpoint, flag and toilet
+│   └── ui/               Menus, skin shop, counters and touch controls
 ├── songs/                Your own music goes here (see its README)
 ├── tests/                Automatic checks
 ├── tools/                Scripts that make the art, levels and icons
@@ -173,7 +178,7 @@ node tools/serve.js      # then open http://localhost:8060
 
 **To see it on every iPhone and iPad,** open `http://localhost:8060/simulator.html` while that server runs. It copies the screen size, camera cut-out and touch of each device in `tools/devices.json`, but not Safari itself or the speed of a real device.
 
-**To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for eight.
+**To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for ten.
 
 The music, the cry and the original GIFs are not included, so a fresh copy has no music and a simple beep for the cry, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
 
@@ -190,7 +195,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_player` | Walking, running, jumping, falling and swapping bears |
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
-| `test_levels` | A robot player finishes all eight levels with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
+| `test_levels` | A robot player finishes every level with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
+| `test_extras` | Diamonds, the skin shop, birds, dragons, hard mode, the kiss and the toilet level |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings, the pause window, pausing by itself, the progress bar and the lighter mode |
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |

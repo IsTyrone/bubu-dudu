@@ -20,6 +20,7 @@ const CRY := "res://songs/effects/cry.wav" # not in the public repository; witho
 static var chosen := 0 # kept from level to level
 
 @export var characters: Array[CharacterStats]
+@export var only := -1 ## The bear this level is for: 0 Bubu, 1 Dudu, -1 any
 
 var current := 0
 var coyote := 0.0
@@ -42,7 +43,8 @@ var peak := 0.0 # highest point of the current jump
 
 
 func _ready() -> void:
-	_use_character(chosen)
+	sprite.add_child(Hat.new())
+	_use_character(chosen if only < 0 else only)
 	if ResourceLoader.exists(CRY):
 		$HurtSound.stream = load(CRY)
 	peak = position.y
@@ -98,7 +100,7 @@ func _physics_process(delta: float) -> void:
 		_land((position.y - peak) / TILE)
 	peak = position.y if is_on_floor() else minf(peak, position.y)
 
-	if can_act and Input.is_action_just_pressed("swap"):
+	if can_act and only < 0 and Input.is_action_just_pressed("swap"):
 		_use_character((current + 1) % characters.size())
 		chosen = current
 		_squash_to(Vector2(0.55, 0.55), 0.34)
@@ -198,6 +200,18 @@ func cheer() -> void:
 	$SwapSparkles.restart()
 
 
+# The goal takes over from here, for the kiss or the toilet.
+func rest() -> void:
+	set_physics_process(false)
+	velocity = Vector2.ZERO
+	$RunDust.emitting = false
+	sprite.modulate.a = 1.0
+	sprite.speed_scale = 1.0
+	sprite.scale = normal_scale
+	sprite.rotation = 0.0
+	sprite.play("idle")
+
+
 # Snaps to a shape, then springs back to normal.
 func _squash_to(shape: Vector2, spring_time: float) -> void:
 	if squash_tween:
@@ -209,7 +223,7 @@ func _squash_to(shape: Vector2, spring_time: float) -> void:
 
 func _use_character(index: int) -> void:
 	current = index
-	sprite.sprite_frames = characters[index].frames
+	sprite.sprite_frames = Skins.dress(characters[index].frames)
 	sprite.play("idle")
 
 
@@ -233,8 +247,7 @@ func _animate(dir: float, delta: float) -> void:
 	sprite.play(anim)
 
 	var pace := velocity.x / (characters[current].run_speed * TILE) # -1 to 1
-	var lean := pace * LEAN if moving else 0.0
-	sprite.rotation_degrees = move_toward(sprite.rotation_degrees, lean, 70.0 * delta)
+	sprite.rotation_degrees = move_toward(sprite.rotation_degrees, pace * LEAN if moving else 0.0, 70.0 * delta)
 	sprite.scale = normal_scale * squash # the sprite's origin is at the feet, so they stay planted
 	sprite.modulate.a = 0.45 if fmod(safe, 0.2) > 0.1 else 1.0 # blinks while safe
 	$RunDust.emitting = anim == "run" and absf(pace) > 0.85

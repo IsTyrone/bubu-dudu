@@ -7,6 +7,9 @@ var touch: CanvasLayer
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_touch.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	await ticks(5)
 	touch = root.get_node("Touch")
 	touch.pause_when_away = false

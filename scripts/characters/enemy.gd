@@ -18,6 +18,8 @@ var attacking := 0.0
 
 
 func _ready() -> void:
+	if Levels.is_hard():
+		speed *= 1.5
 	add_to_group("enemies") # the player's punch looks for them
 
 

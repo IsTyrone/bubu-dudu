@@ -9,6 +9,9 @@ var failed := 0
 
 
 func _initialize() -> void:
+	Levels.save_path = "user://test_polish.cfg" # never the real progress
+	DirAccess.remove_absolute(Levels.save_path)
+	Ground.diamond_chance = 0.0 # tested in test_extras.gd
 	_run()
 
 
@@ -146,7 +149,7 @@ func _run() -> void:
 	p.position = coin.position + Vector2(0, 40)
 	p.velocity = Vector2.ZERO
 	await ticks(4)
-	check(hud.coins == before + 1 and hud.label.text == "x %d" % hud.coins, "coin adds one: \"%s\"" % hud.label.text)
+	check(hud.coins == before + 1 and hud.get_node("Coins/Count").text == "x %d" % hud.coins, "coin adds one: \"%s\"" % hud.get_node("Coins/Count").text)
 	check(hud.counter.scale.x > 1.05, "counter bumps")
 	await ticks(60)
 	check(not is_instance_valid(coin) and hud.coins <= before + 3, "coin disappears after its sparkle")

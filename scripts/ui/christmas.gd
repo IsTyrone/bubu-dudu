@@ -39,7 +39,7 @@ func _decorate(scene: Node) -> void:
 		_dress_ride(scene)
 
 
-# Hats for Bubu and Dudu, and the Christmas pictures for the two together. Works on copies, so the originals stay as they are.
+# The Christmas pictures for the two together; hat.gd sees to the others. Works on copies, so the originals stay as they are.
 func _dress(player: Player) -> void:
 	var duo: CharacterStats = player.characters[2].duplicate()
 	duo.frames = load("res://characters/duoxmas_frames.tres")
@@ -47,7 +47,6 @@ func _dress(player: Player) -> void:
 	player.characters[2] = duo
 	if player.current == 2: # still together from the level before
 		player._use_character(2)
-	player.sprite.add_child(SantaHat.new())
 
 
 func _snow() -> CPUParticles2D:

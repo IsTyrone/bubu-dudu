@@ -2,7 +2,7 @@ class_name Ground
 extends TileMapLayer
 # Paint levels with just four tiles: grass, dirt, block and question block. When the game starts, grass and dirt
 # get rounded edges and variety by themselves, and blocks bounce when hit from below.
-# A question block also gives one coin, then stays as an empty block.
+# A question block also gives one coin, or with some luck a diamond, then stays as an empty block.
 
 const GRASS := Vector2i(0, 0)
 const DIRT := Vector2i(1, 0)
@@ -11,6 +11,8 @@ const QUESTION := Vector2i(0, 3)
 const EMPTY := Vector2i(8, 3)
 const COIN := preload("res://scenes/objects/coin.tscn")
 const BOUNCE := 24.0
+
+static var diamond_chance := 0.2 # twice that in hard mode; tests change it
 
 var bouncing := {} # cells whose real tile is hidden while a copy of it bounces
 
@@ -48,6 +50,7 @@ func bump(cell: Vector2i) -> void:
 		set_cell(cell, 0, EMPTY)
 		var coin: Coin = COIN.instantiate()
 		coin.position = map_to_local(cell)
+		coin.diamond = randf() < diamond_chance * (2.0 if Levels.is_hard() else 1.0)
 		coin.show_behind_parent = true # comes out from behind the block
 		add_child(coin)
 		coin.pop_out()

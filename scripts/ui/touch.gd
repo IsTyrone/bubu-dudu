@@ -75,6 +75,7 @@ func _process(_delta: float) -> void:
 		if button is TouchScreenButton:
 			button.visible = playing and not player.done and not get_tree().paused
 	if playing:
+		$Swap.visible = $Swap.visible and player.only < 0
 		$Punch.visible = $Punch.visible and player.characters[player.current].can_punch
 		scene.get_node("Hud/Help").visible = not on
 		scene.get_node("Hud/Pause").visible = not on
@@ -141,7 +142,7 @@ func _place(size: float, view: Vector2, safe: Vector2) -> void:
 	_put($Levels, edge - size * 0.6 - gap, 120.0 + size * 0.6, size * 0.6)
 
 	var scene := get_tree().current_scene
-	for corner: Array in [["Ui/Settings", -150.0, -36.0, -1.0], ["Ui/Back", 50.0, 260.0, 1.0], ["Hud/Coins", -230.0, -40.0, -1.0], ["Hud/Progress", 110.0, -380.0, 1.0]]:
+	for corner: Array in [["Ui/Settings", -150.0, -36.0, -1.0], ["Ui/Back", 50.0, 260.0, 1.0], ["Ui/Mode", 290.0, 530.0, 1.0], ["Ui/Skins", -280.0, -50.0, -1.0], ["Ui/Diamonds", -310.0, -310.0, -1.0], ["Hud/Diamonds", 110.0, 300.0, 1.0], ["Hud/Coins", -230.0, -40.0, -1.0], ["Hud/Progress", 110.0, -380.0, 1.0]]:
 		var control: Control = scene.get_node_or_null(corner[0]) if scene else null
 		if control:
 			control.offset_left = corner[1] + safe.x * corner[3]

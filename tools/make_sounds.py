@@ -40,6 +40,9 @@ SOUNDS = {
     "hit": mix((0, 1, tone(260, 90, 0.14, 4)), (0, 0.6, puff(0.09, 6))),  # an enemy is beaten
     "hurt": mix((0, 1, tone(620, 430, 0.16, 2)), (0.15, 1, tone(500, 260, 0.28, 3))),
     "checkpoint": mix(*[(i * 0.09, 1, tone(note, note, 0.45, 5)) for i, note in enumerate((659, 784, 988, 1319))]),
+    "fire": mix((0, 1, puff(0.4, 4)), (0, 0.5, tone(190, 80, 0.35, 3))),  # the dragon
+    "kiss": mix((0, 1, tone(700, 1500, 0.09, 1, 0.1)), (0.09, 0.5, puff(0.04, 5))),
+    "toot": tone(120, 74, 0.42, 2, 0.8) * (0.6 + 0.4 * np.sign(np.sin(np.arange(int(RATE * 0.42)) * 2 * np.pi * 34 / RATE))),  # Dudu in a hurry
 }
 
 OUT.mkdir(exist_ok=True)
