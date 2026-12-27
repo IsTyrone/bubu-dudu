@@ -85,7 +85,7 @@ func track() -> void:
 	var counts := {}
 	for item: Dictionary in items:
 		counts[item.kind] = counts.get(item.kind, 0) + 1
-	check(counts.rock > 15 and counts.heart > 40 and counts.boost > 4, "the road has rocks, hearts and boosts: %s" % counts)
+	check(counts.rock > 15 and not counts.has("heart") and counts.boost > 4, "the road has rocks and boosts, and no hearts: %s" % counts)
 	var steepest := 0.0
 	for x in range(0, int(Track.LENGTH), 40):
 		steepest = maxf(steepest, absf(Track.slope(x)))
@@ -107,11 +107,14 @@ func rules() -> void:
 	check(me.air() > 60.0, "Space jumps")
 	press("run")
 	await ticks(2)
-	check(me.boost == 0.0, "no boost without hearts")
-	me.hearts = 3
+	check(me.boost == 0.0 and me.charge > 0.1 and me.charge < 1.0, "no boost before the bar is full")
+	await ticks(int(Racer.CHARGE * 60))
+	check(me.charge == 1.0, "it fills by itself")
+	me.carry = 0.0
+	me.stun = 0.0
 	press("run")
 	await ticks(2)
-	check(me.boost > 1.0 and me.hearts == 0, "three hearts give a boost")
+	check(me.boost > 1.0 and me.charge < 0.1, "a full bar gives a boost")
 	race.get_node("Hud").pause()
 	var at := me.position.x
 	await ticks(20)
@@ -135,7 +138,7 @@ func clean(title: String) -> void:
 		if me.on_road and (next.is_empty() or next.x - me.position.x > 420.0) and me.speed > 800.0 and me.position.x > last.get("x", 0.0) + 900.0:
 			last = {x = me.position.x, y = me.y, speed = me.speed, fall = me.fall}
 			attempt = 0
-		me.hearts = 0 # without boosts
+		me.charge = 0.0 # without boosts
 		play(0, tries[attempt])
 		await ticks(1)
 		if me.carry > 0.0 or me.stun > 0.0:
@@ -237,7 +240,7 @@ func play(side: int, earlier := 0.0) -> void:
 	var next := race.track.next_hurdle(racer.position.x, racer.up())
 	if not next.is_empty() and racer.on_road and next.x - racer.position.x < racer.speed * (next.lead + earlier) + 10.0:
 		press("p%d_jump" % (side + 1))
-	if racer.hearts == Racer.HEARTS and racer.on_road and (next.is_empty() or next.x - racer.position.x > 500.0):
+	if racer.charge == 1.0 and racer.on_road and (next.is_empty() or next.x - racer.position.x > 500.0):
 		press("p%d_boost" % (side + 1))
 
 

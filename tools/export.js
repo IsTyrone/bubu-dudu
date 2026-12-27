@@ -8,8 +8,15 @@ const own = path.join(__dirname, 'godot', 'Godot_v4.8-stable_win64_console.exe')
 const godot = process.env.GODOT || (fs.existsSync(own) ? own : 'godot');
 
 fs.mkdirSync(folder, { recursive: true });
+fs.rmSync(path.join(project, '.godot', 'exported'), { recursive: true, force: true }); // Godot's own copies: a scene that inherits a changed one would stay old
 const log = execFileSync(godot, ['--headless', '--path', project, '--export-release', 'Web', path.join(folder, 'index.html')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
 if (/SCRIPT ERROR/.test(log)) throw new Error(log.match(/SCRIPT ERROR.*/)[0]);
+
+// Is everything on the screen where it is in the project?
+const layout = (from, cwd) => execFileSync(godot, ['--headless', ...from, '--script', path.join(__dirname, 'layout.gd')], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).split(/\r?\n/).filter((line) => line.startsWith('LAYOUT')).sort();
+const wanted = layout(['--path', project], project), got = layout(['--main-pack', path.join(folder, 'index.pck')], folder);
+const moved = wanted.filter((line) => !got.includes(line));
+if (!wanted.length || moved.length || got.length !== wanted.length) throw new Error(`the exported game looks different, don't publish it:\n${moved.join('\n')}`);
 
 const files = {}; // every file and its fingerprint, so a half-updated or damaged download is never saved
 for (const name of fs.readdirSync(folder).filter((name) => name.startsWith('index.')).sort())

@@ -253,6 +253,7 @@ position = Vector2(960, 804)
 [node name="Ui" type="CanvasLayer" parent="." unique_id=426456903]
 
 [node name="Title" type="Label" parent="Ui" unique_id=843917396]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -600.0
@@ -301,6 +302,7 @@ theme = ExtResource("17_55e0t")
 text = "Easy"
 
 [node name="Skins" type="Button" parent="Ui"]
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -280.0
@@ -311,6 +313,7 @@ theme = ExtResource("17_55e0t")
 text = "Skins"
 
 [node name="Diamonds" type="PanelContainer" parent="Ui"]
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -310.0

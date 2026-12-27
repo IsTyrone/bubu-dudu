@@ -43,11 +43,11 @@ func _races() -> void:
 			var racer := race.racers[side]
 			racer.visible = i == 2 or side == 0
 			racer.position.x = (33.2 if i < 2 else 34.2 - side * 1.9) * Track.TILE
+			racer.y = Track.height(racer.position.x)
 			racer.speed = Racer.SPEED
 			racer.start_boost(9.0 if side == 0 else 0.0)
 			for n in 30:
 				racer.drive(0.0, true, false, false, 1.0)
-			racer.y = Track.height(racer.position.x)
 			racer.drive(0.1, true, false, false, 1.0)
 		race.camera.zoom = Vector2(3.4, 3.4)
 		race.camera.position = Vector2(33.5 * Track.TILE, Track.height(33.5 * Track.TILE) - 75.0)

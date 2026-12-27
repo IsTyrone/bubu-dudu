@@ -125,14 +125,6 @@ func _meet(racer: Racer, from: float) -> void:
 		if item.x < from - 60.0 or item.x > racer.position.x + 60.0 or item.taken[racer.side]:
 			continue
 		match item.kind:
-			"heart":
-				if racer.hearts < Racer.HEARTS and absf(up + Track.HEART_LOW - item.up) < 85.0:
-					item.taken[racer.side] = true
-					racer.hearts += 1
-					if racer.side == 0 or two_players:
-						sound("coin")
-					# Each bear has its own; the player's are gone, and in a race for two they fade first
-					item.node.modulate.a = 0.35 if two_players and false in item.taken else 0.0 if two_players or racer.side == 0 else 1.0
 			"rock":
 				if racer.safe == 0.0 and absf(up - item.up) < 42.0 and absf(item.x - racer.position.x) < 60.0:
 					racer.crash()

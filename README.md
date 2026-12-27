@@ -31,7 +31,7 @@ This project is only a showcase of my development and prompt engineering skills.
 
 ## Features
 
-- **Two games in one**: the adventure below, and kart racing over the hills, bought with 150 coins from the adventure (your best scores stay). Race the computer, or each other with two players on one keyboard or tablet. Three roads: easy has hills and rocks, hard adds holes, ledges and high roads, and insane has wider holes and islands to hop across. Three hearts give a boost
+- **Two games in one**: the adventure below, and kart racing over the hills, bought with 150 coins from the adventure (your best scores stay). Race the computer, or each other with two players on one keyboard or tablet. Three roads: easy has hills and rocks, hard adds holes, ledges and high roads, and insane has wider holes and islands to hop across. A boost is ready when its bar is full
 - **Nine levels**, each with its own look, from a sunny meadow to the northern lights, and a special one where Dudu has to reach the toilet in time, and Bubu throws him the paper
 - **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
 - **Four enemies** to jump on or punch: Kuku, Febri, birds that swoop down and dragons that breathe fire

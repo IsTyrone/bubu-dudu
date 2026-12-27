@@ -1,9 +1,8 @@
 extends CanvasLayer
-# In a race: how far both bears are, their hearts, the countdown, pause, and the touch buttons for one or two.
+# In a race: how far both bears are, their boost, the countdown, pause, and the touch buttons for one or two.
 
 const SETTINGS := preload("res://scenes/ui/settings.tscn")
 const PROGRESS := preload("res://scenes/ui/progress.tscn")
-const HEART := preload("res://assets/effects/heart.png")
 
 var bar: ProgressBar
 var heads: Array[Sprite2D] = []
@@ -15,7 +14,7 @@ var buttons := {} # touch buttons, by their action
 
 func _ready() -> void:
 	$Pause.pressed.connect(pause)
-	$Help.text = "Bubu:  W jump, D boost          Dudu:  ↑ jump, → boost          3 hearts = 1 boost" if Race.two_players else "Jump: Space     Boost: Shift (3 hearts = 1 boost)     Pause: P     Back: Esc"
+	$Help.text = "Bubu:  W jump, D boost          Dudu:  ↑ jump, → boost          Boost when your bar is full" if Race.two_players else "Jump: Space     Boost: Shift (when the bar is full)     Pause: P     Back: Esc"
 	bar = PROGRESS.instantiate()
 	bar.set_script(null) # the levels' bar follows only one bear
 	bar.name = "Track"
@@ -29,20 +28,43 @@ func _ready() -> void:
 		if side == 0 or Race.two_players:
 			var meter := HBoxContainer.new()
 			meter.add_theme_constant_override("separation", 6)
-			for i in Racer.HEARTS + 1: # the bear, then its hearts
-				var icon := TextureRect.new()
-				icon.texture = HEART
-				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				icon.custom_minimum_size = Vector2(84, 84) if i == 0 else Vector2(58, 58)
-				icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				icon.pivot_offset = Vector2(29, 29)
-				meter.add_child(icon)
+			var icon := TextureRect.new()
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.custom_minimum_size = Vector2(84, 84)
+			meter.add_child(icon)
+			var charge := ProgressBar.new()
+			charge.max_value = 1.0
+			charge.step = 0.0
+			charge.show_percentage = false
+			charge.custom_minimum_size = Vector2(210, 48)
+			charge.pivot_offset = charge.custom_minimum_size / 2.0
+			charge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			charge.add_theme_stylebox_override("background", _box(Color("5a3a4acc")))
+			charge.add_theme_stylebox_override("fill", _box(Color("ffb02e")))
+			var word := Label.new()
+			word.text = "Boost"
+			word.theme = $Help.theme
+			word.set_anchors_preset(Control.PRESET_FULL_RECT)
+			word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			word.add_theme_font_size_override("font_size", 30)
+			charge.add_child(word)
+			meter.add_child(charge)
 			add_child(meter)
 			meters.append(meter)
 			for what in ["boost", "jump"]:
 				_button(side, what)
 	place_touch(170.0, Vector2(1920, 1080), Vector2.ZERO)
+
+
+func _box(color: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = Color("7a1f45")
+	box.set_border_width_all(5)
+	box.set_corner_radius_all(24)
+	return box
 
 
 func _button(side: int, what: String) -> void:
@@ -96,15 +118,14 @@ func _process(_delta: float) -> void:
 		heads[side].texture = face
 		if side < meters.size():
 			meters[side].get_child(0).texture = face
-			for i in Racer.HEARTS:
-				var heart: TextureRect = meters[side].get_child(i + 1)
-				heart.modulate = Color.WHITE if i < racer.hearts else Color(0.25, 0.15, 0.2, 0.45)
-				heart.scale = Vector2.ONE * (1.0 + (0.14 * sin(race.clock * 9.0) if racer.hearts == Racer.HEARTS else 0.0)) # ready
+			var charge: ProgressBar = meters[side].get_child(1)
+			charge.value = racer.charge
+			charge.scale = Vector2.ONE * (1.0 + (0.06 * sin(race.clock * 9.0) if racer.charge == 1.0 else 0.0)) # ready
 	bar.value = lead
 	for action: String in buttons:
 		buttons[action].visible = Touch.on and not race.over and not get_tree().paused
 		if action.ends_with("boost"):
-			buttons[action].modulate.a = 1.0 if race.racers[int(action[1]) - 1].hearts == Racer.HEARTS else 0.45
+			buttons[action].modulate.a = 1.0 if race.racers[int(action[1]) - 1].charge == 1.0 else 0.45
 
 
 func _unhandled_input(event: InputEvent) -> void:

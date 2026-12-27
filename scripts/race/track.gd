@@ -9,23 +9,21 @@ const LENGTH := FINISH + 40.0 * TILE
 const STEP := 8.0 * TILE # px from one height to the next
 const LOW := 1040.0 # y of the hills at height 0
 const FIRST := 16
-const HEART_LOW := 60.0 # px above the road
-const HEART_HIGH := 215.0 # only with a jump
 const STAIR := 1.4 # tiles up to the first shelf of a high road, and again to the second
 const ISLAND := 5.5 # tiles
 const SMALL_HOLE := 3.0 # between islands
 
 # hills: how many tiles high they are, every eight tiles; the last one goes on to the end.
-# order: one letter for each thing on the road, over and over. h hearts, r rock, d two rocks, a rock with hearts over it, b boost
+# order: one letter for each thing on the road, over and over. A dot is nothing, r rock, d two rocks, b boost
 # (never a rock or hole straight after it), o hole, u ledge to jump up, n back down, i islands, p a high road over the rocks.
 # gap: tiles from one thing to the next. hole and ledge: tiles. A jump goes 6.4 tiles far at full speed, and 2 tiles high.
 const LEVELS := [
-	{name = "Easy", road = "", plants = "_blossom", gap = 7, hole = 0.0, ledge = 0.0, order = "hrahbhdhrabhardhabhrdbha",
+	{name = "Easy", road = "", plants = "_blossom", gap = 7, hole = 0.0, ledge = 0.0, order = ".rr.b.d.rrb.rrd.rb.rdb.r",
 		hills = [0, 0, 0, 1, 0, 1.5, 3, 2, 2, 0.5, 2, 0, 0, 1.5, 0, 1.5, 0, 2, 3.5, 3.5, 1.5, 2.5, 0.5, 0, 1, 2.5, 0.5, 2.5, 1, 0, 0, 2, 3.5, 2, 3, 1, 0, 1.5, 1.5, 0, 2, 0.5, 2, 3.5, 1.5, 0, 0, 1, 2, 0.5, 0, 0, 0]},
-	{name = "Hard", road = "_autumn", plants = "_autumn", gap = 8, hole = 3.3, ledge = 1.0, order = "hrouhandbhopharhodhuranbhoh", sky = "autumn",
+	{name = "Hard", road = "_autumn", plants = "_autumn", gap = 8, hole = 3.3, ledge = 1.0, order = ".rou.rndb.op.rr.od.urrnb.o.", sky = "autumn",
 		tint = {Mountains = "e6cdd2", CloudsFar = "fff0dc", Clouds = "fff4e4"}, falling = ["petal", 28, 0.8, "ffb347", "d9502b"],
 		hills = [0, 0, 0, 0.5, 0, 1, 1.5, 0.5, 0, 0, 1, 1, 0, 0.5, 1.5, 0.5, 0, 1, 0, 0, 1.5, 1, 0, 0.5, 0, 1, 1.5, 0]},
-	{name = "Insane", road = "_snow", plants = "_snow", gap = 8, hole = 4.3, ledge = 1.35, order = "hdouhornihabhporudnhoihbhduaonrp", sky = "aurora",
+	{name = "Insane", road = "_snow", plants = "_snow", gap = 8, hole = 4.3, ledge = 1.35, order = ".dou.orni.rb.porudn.oi.b.duronrp", sky = "aurora",
 		tint = {Mountains = "7a90cc", CloudsFar = "6f8cc4", Clouds = "86a4d8", HillsFar = "7d98d0", HillsNear = "92aade"}, shade = "ccd8fa", falling = ["snow", 90, 0.45, "ffffff", "ffffff"],
 		hills = [0, 0, 0.5, 0, 1, 0, 1, 1.5, 0, 0, 1, 0, 0.5, 1.5, 0, 1, 0.5, 0, 1.5, 0, 1, 0, 0]},
 ]
@@ -38,7 +36,7 @@ var hurdles: Array[Dictionary] = [] # x and up of what needs a jump, and how man
 var marks := {} # where each letter was first used, for the pictures
 
 @onready var now: Dictionary = LEVELS[level]
-@onready var shade := Color(now.get("shade", "ffffff")) # of the road and the plants; hearts stay bright
+@onready var shade := Color(now.get("shade", "ffffff")) # of the road and the plants
 
 
 func _ready() -> void:
@@ -63,19 +61,15 @@ func _lay() -> void:
 	while at * TILE < FINISH - 12.0 * TILE:
 		var what: String = now.order[n % now.order.length()]
 		if what in "ip" and at > 380.0: # too long to fit before the finish
-			what = "h"
+			what = "."
 		if not marks.has(what):
 			marks[what] = at * TILE
 		n += 1
 		match what:
-			"h":
-				_hearts(at, up, HEART_LOW, 0.0)
-			"r", "d", "a":
+			"r", "d":
 				_rock(at, up)
 				if what == "d":
 					_add("rock", at + 0.55, up)
-				if what == "a":
-					_hearts(at, up, HEART_HIGH, 25.0)
 			"b":
 				_add("boost", at, up)
 			"o":
@@ -97,7 +91,6 @@ func _lay() -> void:
 				_piece(at, at + 3.5, STAIR, true)
 				_piece(at + 5.5, at + 20.0, STAIR * 2.0, true)
 				_add("boost", at + 9.0, STAIR * 2.0)
-				_hearts(at + 14.0, STAIR * 2.0, HEART_LOW, 0.0)
 				for x: float in [8.0, 16.0]:
 					_rock(at + x, up)
 				at += 20.0
@@ -113,7 +106,6 @@ func _piece(from: float, to: float, up: float, shelf := false) -> void:
 func _hole(from: float, at: float, wide: float, up: float, next_up: float) -> float:
 	_piece(from, at, up)
 	hurdles.append({x = at * TILE, up = up * TILE, lead = 0.07 if next_up <= up else 0.12})
-	_hearts(at + wide / 2.0, maxf(up, next_up), HEART_HIGH, 25.0)
 	return at + wide
 
 
@@ -122,14 +114,8 @@ func _rock(at: float, up: float) -> void:
 	hurdles.append({x = at * TILE, up = up * TILE, lead = 0.28})
 
 
-# Three in a row, or in an arc.
-func _hearts(at: float, up: float, above: float, arc: float) -> void:
-	for i in [-1, 0, 1]:
-		_add("heart", at + i * 90.0 / TILE, up, above - absf(i) * arc)
-
-
-func _add(kind: String, at: float, up: float, above := 0.0) -> void:
-	items.append({kind = kind, x = at * TILE, up = up * TILE + above, taken = [false, false]})
+func _add(kind: String, at: float, up: float) -> void:
+	items.append({kind = kind, x = at * TILE, up = up * TILE, taken = [false, false]})
 
 
 # y of the hills
@@ -178,7 +164,7 @@ func next_hurdle(x: float, up: float) -> Dictionary:
 
 func _show_item(item: Dictionary) -> void:
 	var sprite := Sprite2D.new()
-	sprite.texture = {"heart": preload("res://assets/effects/heart.png"), "rock": load("res://assets/world/rock%s.png" % now.road), "boost": preload("res://assets/race/boost.png")}[item.kind]
+	sprite.texture = {"rock": load("res://assets/world/rock%s.png" % now.road), "boost": preload("res://assets/race/boost.png")}[item.kind]
 	sprite.position = Vector2(item.x, height(item.x) - item.up)
 	match item.kind:
 		"rock":

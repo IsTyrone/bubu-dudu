@@ -16,7 +16,7 @@ const BUFFER := 0.12 # remembers a jump pressed just before landing
 const COYOTE := 0.1 # can still jump just after flying off the top of a hill
 const STUN := 0.8 # seconds
 const SAFE := 1.8 # no second crash this soon
-const HEARTS := 3 # for one boost
+const CHARGE := 4.0 # seconds until the next boost is ready
 const CARRY := 0.9 # seconds to come back after a fall
 const SIZE := 0.46 # the bears' size in the levels
 
@@ -26,7 +26,7 @@ var y := 0.0 # of the wheels
 var speed := 0.0
 var fall := 0.0 # px per second, down
 var on_road := true
-var hearts := 0
+var charge := 0.0 # 1 is ready
 var stun := 0.0
 var safe := 0.0
 var boost := 0.0
@@ -91,14 +91,16 @@ func drive(delta: float, go: bool, jump: bool, use_boost: bool, push: float) -> 
 	stun = maxf(stun - delta, 0.0)
 	safe = maxf(safe - delta, 0.0)
 	boost = maxf(boost - delta, 0.0)
+	if go and boost == 0.0:
+		charge = minf(charge + delta / CHARGE, 1.0)
 	coyote = COYOTE if on_road else coyote - delta
 	buffer = BUFFER if jump else buffer - delta
 	if carry > 0.0:
 		_come_back(delta)
 		return
 	var can_act := go and stun == 0.0
-	if can_act and use_boost and hearts == HEARTS:
-		hearts = 0
+	if can_act and use_boost and charge == 1.0:
+		charge = 0.0
 		start_boost(1.5)
 
 	var target := 0.0
