@@ -37,6 +37,7 @@ This project is only a showcase of my development and prompt engineering skills.
 - **Easy and hard mode**: hard has faster enemies, more fire and no checkpoint, but twice the chance of a diamond
 - **Diamonds**, sometimes hidden in question blocks or dropped by a beaten bird, which buy six outfits each for Bubu and Dudu in the skin shop. They wear them on every move, and Dudu the bee sips his lemonade when he stands still
 - **Promo codes** for free diamonds, typed in the skin shop. Each works a limited number of times in total, and once on each device
+- **Updates by itself**: when a new version is out, the menu shows a progress bar and the game opens again, with everything saved
 - **A kiss at the flag**: the other bear waits there, Bubu jumps into Dudu's arms, and they tumble into the grass
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
@@ -121,6 +122,7 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 - **Movement** is set in tiles and seconds, not in forces. Each bear has a small file with its jump height, time to the top of the jump and speeds, and gravity is worked out from those. Jumps are forgiving: you can press a moment late after leaving a ledge, or a moment early before landing.
 - **Ground** picks its own edges. A level only stores "grass", "soil" or "block", and `ground.gd` chooses the matching picture when the level starts.
 - **Updates**: the game compares its version with the published one when it opens. An old version gets a dark screen with a progress bar over the menu, downloads only the files that changed, and opens again. Without internet, or if the download fails, the old version can be played.
+- **Promo codes** are counted online, so a limit holds for everybody together, even if many people redeem at the same moment. The counter saves the code, the time and a random number for the device, nothing about the player. Each internet connection gets 20 tries a minute, against guessing.
 - **Songs** are played equally loud, using measurements made by `tools/song_loudness.py`. After adding a song, run it and put the number in `music.gd`.
 - **Slow devices** get less snow, leaves and petals: `light_mode.gd` thins them out if the game stays below 40 pictures per second for a few seconds.
 - **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
@@ -190,7 +192,7 @@ npx wrangler d1 execute bubu-promo --remote --file schema.sql
 npx wrangler deploy                                            # put the address it shows in scripts/ui/promo.gd
 ```
 
-After that, `node tools/promo/make_code.js` (or `Make promo code.cmd` on Windows) asks for the code, the diamonds and how many times it can be redeemed. It works straight away, without a new version of the game. Without an address in `promo.gd`, the shop has no promo button.
+After that, `node tools/promo/make_code.js` (or `Make promo code.cmd` on Windows) opens a small menu to make a code (its name, the diamonds and how many times it can be redeemed), to show the codes of a month, or to search for one. A new code works straight away, without a new version of the game. Without an address in `promo.gd`, the shop has no promo button.
 
 **To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for ten.
 
@@ -215,7 +217,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_settings` | Volume, mute, songs, saved settings, the pause window, pausing by itself, the progress bar and the lighter mode |
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |
 | `test_touch` | Touch buttons, and the fit on every device in `tools/devices.json` (run without `--headless`) |
-| `tools/promo/test_worker.js` | The online counter for promo codes, including many people at once (see the top of the file) |
+| `tools/promo/test_worker.js` | The online counter for promo codes, including many people at once and guessing, and the list of codes by month (see the top of the file) |
 | `tests/test_update.js` | The update screen, playing without internet and damaged downloads, in a real Chrome (see the top of the file) |
 | `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
 

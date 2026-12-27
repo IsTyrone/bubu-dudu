@@ -3,5 +3,6 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
-  "d1_databases": [{ "binding": "DB", "database_name": "bubu-promo", "database_id": "f31c0a4a-d09f-4c8a-b84c-ccc3e1fef9b9" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "bubu-promo", "database_id": "f31c0a4a-d09f-4c8a-b84c-ccc3e1fef9b9" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } }]
 }

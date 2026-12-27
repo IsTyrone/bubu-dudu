@@ -1,4 +1,4 @@
-// Makes a promo code for free diamonds. Double-click "Make promo code.cmd", or:
+// Makes promo codes for free diamonds, and shows the ones there are. Double-click "Make promo code.cmd", or:
 //   node tools/promo/make_code.js            for the real game
 //   node tools/promo/make_code.js --local    for trying it out with "wrangler dev"
 const { execFileSync } = require('child_process'), path = require('path');
@@ -11,6 +11,46 @@ function sql(command) {
   return JSON.parse(out.slice(out.indexOf('[')))[0].results;
 }
 
+// Every code with the times it was redeemed. rows: one for each redemption, or one without "at" for an unused code.
+function collect(rows) {
+  const codes = new Map();
+  for (const { at, ...code } of rows) {
+    if (!codes.has(code.code)) codes.set(code.code, { ...code, times: [] });
+    if (at) codes.get(code.code).times.push(at);
+  }
+  return [...codes.values()];
+}
+
+const load = () => collect(sql('SELECT c.code, diamonds, uses, made, r.at FROM codes c LEFT JOIN redemptions r ON r.code = c.code ORDER BY made, c.code, r.at'));
+const month = (time) => new Date(time * 1000).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const day = (time) => time ? new Date(time * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-';
+const info = (code) => ({
+  code: code.code, made: day(code.made), diamonds: code.diamonds, used: `${code.times.length} of ${Math.max(code.uses, code.times.length)}`,
+  'last used': day(code.times.at(-1)), status: code.times.length < code.uses ? 'works' : code.uses ? 'used up' : 'stopped',
+});
+
+function print(rows) {
+  const lines = [Object.keys(rows[0]), ...rows.map(Object.values)].map((line) => line.map(String));
+  const widths = lines[0].map((_, i) => Math.max(...lines.map((line) => line[i].length)));
+  lines.splice(1, 0, widths.map((width) => '-'.repeat(width)));
+  for (const line of lines) console.log('  ' + line.map((text, i) => text.padEnd(widths[i])).join('   '));
+}
+
+// The codes that were made or redeemed in each month, oldest month first.
+function months(codes) {
+  const all = codes.flatMap((code) => [code.made, ...code.times]).filter(Boolean).sort((a, b) => a - b);
+  return [...new Set(all.map(month))].map((name) => {
+    const now = codes.map((code) => ({ code, times: code.times.filter((time) => month(time) === name) }))
+      .filter(({ code, times }) => times.length || code.made && month(code.made) === name);
+    return {
+      name, table: now.map(({ code, times }) => ({ ...info(code), 'used this month': times.length })),
+      made: now.filter(({ code }) => code.made && month(code.made) === name).length,
+      used: now.reduce((sum, { times }) => sum + times.length, 0),
+      diamonds: now.reduce((sum, { code, times }) => sum + times.length * code.diamonds, 0),
+    };
+  });
+}
+
 async function main() {
   const lines = require('readline').createInterface({ input: process.stdin, output: process.stdout, prompt: '' });
   const typed = lines[Symbol.asyncIterator]();
@@ -18,7 +58,7 @@ async function main() {
     for (;;) {
       process.stdout.write(question);
       const { value, done } = await typed.next();
-      if (done) process.exit(1);
+      if (done) return null;
       const text = value.trim().toUpperCase();
       if (good(text)) return text;
       console.log('  ' + help);
@@ -26,20 +66,55 @@ async function main() {
   }
   const number = (most) => (text) => /^[0-9]+$/.test(text) && +text >= 1 && +text <= most;
 
-  console.log('\nNew promo code for Bubu & Dudu\n');
-  const code = await ask('Code: ', (text) => /^[A-Z0-9]{3,16}$/.test(text), 'Use 3 to 16 letters and numbers, without spaces.');
-  const diamonds = +await ask('How many diamonds: ', number(999), 'A number from 1 to 999.');
-  const uses = +await ask('How many times can it be redeemed: ', number(100000), 'A number from 1 to 100000.');
-  lines.close();
+  async function make() {
+    const code = await ask('Code: ', (text) => /^[A-Z0-9]{3,16}$/.test(text), 'Use 3 to 16 letters and numbers, without spaces.');
+    const diamonds = code && await ask('How many diamonds: ', number(999), 'A number from 1 to 999.');
+    const uses = diamonds && await ask('How many times can it be redeemed: ', number(100000), 'A number from 1 to 100000.');
+    if (!uses) return;
+    console.log('\nSaving...');
+    // The checks above leave only letters and numbers, so nothing typed can change the command.
+    const made = sql(`INSERT INTO codes (code, diamonds, uses, made) VALUES ('${code}', ${+diamonds}, ${+uses}, unixepoch()) ON CONFLICT DO NOTHING RETURNING code`);
+    console.log(made.length ? `Done! ${code} gives ${+diamonds} diamonds, ${+uses} time(s) in total.` : `${code} already exists, so nothing was changed. Choose another code.`);
+  }
 
-  console.log('\nSaving...');
-  // The checks above leave only letters and numbers, so nothing typed can change the command.
-  const made = sql(`INSERT INTO codes (code, diamonds, uses) VALUES ('${code}', ${diamonds}, ${uses}) ON CONFLICT DO NOTHING RETURNING code`);
-  console.log(made.length ? `Done! ${code} gives ${diamonds} diamonds, ${uses} time(s) in total.\n` : `${code} already exists, so nothing was changed. Choose another code.\n`);
-  console.table(sql('SELECT code, diamonds, uses AS "can be used", (SELECT COUNT(*) FROM redemptions r WHERE r.code = codes.code) AS "used so far" FROM codes ORDER BY rowid'));
+  async function show() {
+    const text = await ask('Which month? For example December, or December 2026. Just Enter shows all: ', () => true);
+    if (text === null) return;
+    console.log('\nLoading...');
+    const found = months(load()).filter(({ name }) => name.toUpperCase().includes(text));
+    if (!found.length) console.log('No codes were made or used then.');
+    for (const { name, table, made, used, diamonds } of found) {
+      console.log(`\n${name}: ${made} code(s) made, redeemed ${used} time(s), ${diamonds} diamonds given`);
+      print(table);
+    }
+  }
+
+  async function search() {
+    const text = await ask('Code, or a part of it: ', (text) => text, 'Type at least one letter or number.');
+    if (!text) return;
+    console.log('\nLoading...');
+    const found = load().filter(({ code }) => code.includes(text));
+    if (!found.length) console.log('No code with that in it.');
+    for (const code of found) {
+      console.log();
+      print([info(code)]);
+      for (const time of code.times) console.log('    redeemed ' + new Date(time * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }));
+    }
+  }
+
+  const choices = { 1: make, 2: show, 3: search };
+  for (;;) {
+    console.log('\nPromo codes for Bubu & Dudu\n  1  Make a new code\n  2  Show codes by month\n  3  Search for a code\n  4  Close');
+    const choice = await ask('Choose 1, 2, 3 or 4: ', (text) => /^[1-4]$/.test(text), 'Type 1, 2, 3 or 4.');
+    if (!choices[choice]) break;
+    console.log();
+    await choices[choice]();
+  }
+  lines.close();
 }
 
-main().catch((error) => {
+module.exports = { collect, months, info };
+if (require.main === module) main().catch((error) => {
   console.error('\nIt did not work. Is there internet, and are you logged in to Cloudflare?\n' + (error.stdout || '') + (error.stderr || error.message));
-  process.exitCode = 1;
+  process.exit(1);
 });
