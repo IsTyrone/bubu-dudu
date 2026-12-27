@@ -2,9 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/level_select.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/games.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/checkpoint.wav" id="3"]
 
 [node name="Games" instance=ExtResource("1")]
 script = ExtResource("2")
+
+[node name="Bought" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -6.0
 
 [node name="Title" parent="Ui"]
 text = "Choose a game"

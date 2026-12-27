@@ -34,17 +34,25 @@ static func best(index: int) -> int:
 	return stored("coins", _key(index), -1)
 
 
-# The best scores of all levels together. They open the other games, and are never spent.
+# Coins to buy games with: the best scores of all levels together, less what was spent. The scores themselves stay.
 static func coins() -> int:
 	var sum := 0
 	for i in LIST.size():
 		sum += maxi(best(i), 0)
-	return sum
+	return sum - int(stored("games", "spent", 0))
 
 
-# On this computer everything is open, like the diamonds.
-static func unlocked(price: int) -> bool:
-	return Skins.unlimited or coins() >= price
+static func owns(game: String) -> bool:
+	return game in stored("games", "owned", [])
+
+
+# False if there aren't enough coins.
+static func buy(game: String, price: int) -> bool:
+	if owns(game) or coins() < price:
+		return false
+	store("games", "spent", stored("games", "spent", 0) + price)
+	store("games", "owned", stored("games", "owned", []) + [game])
+	return true
 
 
 # The name a score is saved under: where the scenes were at first, so that old scores still count.

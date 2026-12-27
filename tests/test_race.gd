@@ -42,19 +42,26 @@ func _initialize() -> void:
 
 
 func menus() -> void:
-	Skins.unlimited = false
 	Levels.save_score(0, 100)
 	Levels.save_score(1, 49)
-	check(Levels.coins() == 149 and not Levels.unlocked(Race.PRICE), "149 coins are not enough")
+	check(Levels.coins() == 149 and not Levels.buy("Racing", Race.PRICE) and not Levels.owns("Racing"), "149 coins are not enough, on this computer too")
 	await open(Levels.GAMES)
 	var racing: Button = current_scene.cards.get_child(1)
 	check(racing.has_node("Locked") and not current_scene.cards.get_child(0).has_node("Locked"), "Racing is locked, Adventure is not")
 	racing.pressed.emit()
 	await ticks(60)
-	check(current_scene.name == "Games", "a locked game doesn't open")
+	check(current_scene.name == "Games" and Levels.coins() == 149, "a locked game doesn't open")
 	Levels.save_score(2, 1)
 	await open(Levels.GAMES)
-	check(Levels.coins() == 150 and not current_scene.cards.get_child(1).has_node("Locked"), "150 coins open it")
+	var ui := current_scene.get_node("Ui")
+	check(ui.get_node("Coins/Row/Count").text == "x 150" and current_scene.cards.get_child(1).has_node("Locked"), "with 150 coins it is still locked")
+	var middles: Array = ["Back", "Coins", "Title", "Diamonds", "Skins"].map(func(what: String) -> float: return ui.get_node(what).get_global_rect().get_center().y)
+	check(middles.max() - middles.min() < 1.0, "everything at the top is on one line")
+	current_scene.cards.get_child(1).pressed.emit()
+	await ticks(60)
+	check(current_scene.name == "Games" and not current_scene.cards.get_child(1).has_node("Locked") and Levels.owns("Racing"), "one press buys it")
+	check(Levels.coins() == 0 and ui.get_node("Coins/Row/Count").text == "x 0" and Levels.best(0) == 100, "that takes 150 coins, and the best scores stay")
+	check(not Levels.buy("Racing", 0) and Levels.coins() == 0, "it is only paid for once")
 	current_scene.cards.get_child(0).pressed.emit()
 	await ticks(60)
 	check(current_scene.name == "LevelSelect", "Adventure goes to the levels")
@@ -71,7 +78,6 @@ func menus() -> void:
 	await ticks(60)
 	race = current_scene as Race
 	check(race != null and race.racers[0].bear == 1 and race.racers[1].bear == 0 and not Race.two_players, "playing as Dudu starts a race against Bubu")
-	Skins.unlimited = true
 
 
 func track() -> void:
@@ -187,7 +193,7 @@ func result() -> void:
 	await ticks(130)
 	var panel := race.get_node("Finish/Panel")
 	check(panel.get_node("Title").text == "Bubu wins!" and panel.get_node("Next").text == "Again", "the winner is shown") # the player was Dudu
-	check(Levels.best(0) == 100 and Levels.coins() == 150, "a race changes no coins")
+	check(Levels.best(0) == 100 and Levels.coins() == 0, "a race changes no coins")
 	panel.get_node("Next").pressed.emit()
 	await ticks(60)
 	check(current_scene is Race and current_scene != race, "Again starts a new race")

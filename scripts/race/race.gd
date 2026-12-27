@@ -6,7 +6,7 @@ const FINISH := preload("res://scenes/ui/finish.tscn")
 const SCENE := "res://scenes/race/race.tscn"
 const MENU := "res://scenes/ui/race_menu.tscn"
 const LEVELS := "res://scenes/ui/race_levels.tscn"
-const PRICE := 150 # coins, see Levels.coins()
+const PRICE := 150 # coins
 const AHEAD := 100.0 # px: the lane behind starts and ends this much further, so both bears can be seen at the start
 const LEASH := 800.0 # px: with two players, how far the last can fall behind, so both stay on the screen
 # The keys for two on one keyboard, and the button of each one's gamepad. Alone, all of them work, and the keys of the levels too.
