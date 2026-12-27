@@ -3,8 +3,10 @@
 const assert = require('assert'), { execFileSync } = require('child_process'), path = require('path');
 const code = 'TEST' + Date.now().toString(36).toUpperCase(), device = (n) => n.toString(16).padStart(32, '0');
 const ask = async (c, d) => { const r = await fetch(`http://localhost:8787/?code=${c}&device=${d}`, { method: 'POST' }); return [r.status, (await r.json()).diamonds]; };
-const { collect, months, info } = require('./make_code.js');
+const { collect, months, info, scramble, matches } = require('./make_code.js');
 const at = (...date) => new Date(...date).getTime() / 1000; // in this computer's own time, like the lists
+
+assert(matches('Bubu 123', scramble('Bubu 123')) && !matches('bubu 123', scramble('Bubu 123')) && !JSON.stringify(scramble('Bubu 123')).includes('Bubu'));
 
 // Made in November, redeemed at the end of November and the start of December
 const codes = collect([{ code: 'A', diamonds: 10, uses: 2, made: at(2026, 10, 3), at: at(2026, 10, 30, 23, 59) }, { code: 'A', diamonds: 10, uses: 2, made: at(2026, 10, 3), at: at(2026, 11, 1, 0, 1) },

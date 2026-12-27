@@ -193,7 +193,7 @@ npx wrangler d1 execute bubu-promo --remote --file schema.sql
 npx wrangler deploy                                            # put the address it shows in scripts/ui/promo.gd
 ```
 
-After that, `node tools/promo/make_code.js` (or `Make promo code.cmd` on Windows) opens a small menu to make a code (its name, the diamonds and how many times it can be redeemed), to show the codes of a month, or to search for one. A new code works straight away, without a new version of the game. Without an address in `promo.gd`, the shop has no promo button.
+After that, `node tools/promo/make_code.js` (or `Make promo code.cmd` on Windows) opens a small menu to make a code (its name, the diamonds and how many times it can be redeemed), to show the codes of a month, or to search for one. The first time it asks you to choose a password for that window. A new code works straight away, without a new version of the game. Without an address in `promo.gd`, the shop has no promo button.
 
 **To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for ten.
 

@@ -1,9 +1,72 @@
 // Makes promo codes for free diamonds, and shows the ones there are. Double-click "Make promo code.cmd", or:
 //   node tools/promo/make_code.js            for the real game
 //   node tools/promo/make_code.js --local    for trying it out with "wrangler dev"
-const { execFileSync } = require('child_process'), path = require('path');
+const { execFileSync } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path');
 const where = process.argv.includes('--local') ? '--local' : '--remote';
 const wrangler = path.join(__dirname, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
+
+// The password only guards this window. What really protects the codes is the Cloudflare login on this computer.
+const passwordFile = path.join(__dirname, 'password.json'); // scrambled; delete it to choose a new password
+
+function scramble(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return { salt, hash: crypto.scryptSync(password, salt, 32).toString('hex') };
+}
+const matches = (password, saved) => crypto.timingSafeEqual(Buffer.from(scramble(password, saved.salt).hash, 'hex'), Buffer.from(saved.hash, 'hex'));
+
+// Reads a line and shows stars instead of the letters.
+function hidden(question) {
+  const { stdin, stdout } = process;
+  stdout.write(question);
+  stdin.setRawMode(true);
+  stdin.setEncoding('utf8');
+  stdin.resume();
+  return new Promise((done) => {
+    let text = '';
+    stdin.on('data', function typed(keys) {
+      if (keys.startsWith('\x1b')) return; // arrows and such
+      for (const key of keys) {
+        if (key === '\x03') process.exit(1); // Ctrl+C
+        if (key === '\r' || key === '\n') {
+          stdin.off('data', typed);
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdout.write('\n');
+          return done(text);
+        }
+        if (key === '\b' || key === '\x7f') {
+          if (text) stdout.write('\b \b');
+          text = text.slice(0, -1);
+        } else if (key >= ' ') {
+          text += key;
+          stdout.write('*');
+        }
+      }
+    });
+  });
+}
+
+async function unlock() {
+  if (!process.stdin.isTTY) throw new Error('Open this in a window, so the password can be typed.');
+  if (fs.existsSync(passwordFile)) {
+    const saved = JSON.parse(fs.readFileSync(passwordFile, 'utf8'));
+    for (let tries = 3; tries > 0; tries--) {
+      if (matches(await hidden('Password: '), saved)) return true;
+      console.log(tries > 1 ? '  Wrong password. Try again.' : '  Wrong password. Close this window and open it again.');
+    }
+    return false;
+  }
+  console.log('Choose a password for this window. Next time you need it to get in.');
+  for (;;) {
+    const password = await hidden('New password: ');
+    if (password.length < 4) console.log('  Use at least 4 letters or numbers.');
+    else if (await hidden('The same again: ') !== password) console.log('  Those were not the same. Try again.');
+    else {
+      fs.writeFileSync(passwordFile, JSON.stringify(scramble(password)));
+      console.log('  Saved.');
+      return true;
+    }
+  }
+}
 
 function sql(command) {
   const out = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'bubu-promo', where, '--json', '--command', command],
@@ -52,6 +115,7 @@ function months(codes) {
 }
 
 async function main() {
+  if (where === '--remote' && !await unlock()) return;
   const lines = require('readline').createInterface({ input: process.stdin, output: process.stdout, prompt: '' });
   const typed = lines[Symbol.asyncIterator]();
   async function ask(question, good, help) {
@@ -113,7 +177,7 @@ async function main() {
   lines.close();
 }
 
-module.exports = { collect, months, info };
+module.exports = { collect, months, info, scramble, matches };
 if (require.main === module) main().catch((error) => {
   console.error('\nIt did not work. Is there internet, and are you logged in to Cloudflare?\n' + (error.stdout || '') + (error.stderr || error.message));
   process.exit(1);
