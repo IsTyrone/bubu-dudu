@@ -13,16 +13,39 @@ if (/SCRIPT ERROR/.test(log)) throw new Error(log.match(/SCRIPT ERROR.*/)[0]);
 
 const files = {}; // every file and its fingerprint, so a half-updated or damaged download is never saved
 for (const name of fs.readdirSync(folder).filter((name) => name.startsWith('index.')).sort())
-  files[name] = 'sha256-' + crypto.createHash('sha256').update(fs.readFileSync(path.join(folder, name))).digest('base64');
+{
+  const bytes = fs.readFileSync(path.join(folder, name));
+  files[name] = [crypto.createHash('sha256').update(bytes).digest('hex'), bytes.length];
+}
 const version = crypto.createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
 
 function worker(FILES, CACHE) {
-  // Saves everything or nothing. Until that is done, and the game has been closed, the version before stays in use.
+  // Saves everything or nothing. Until that is done, and the game has been closed or says "start now", the version before stays in use.
   self.addEventListener('install', (event) => event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    for (const [name, integrity] of Object.entries(FILES)) // one by one: old phones have little memory
-      if (!await cache.match(name)) await cache.add(new Request(name, { integrity, cache: 'no-cache' }));
+    const cache = await caches.open(CACHE), version = CACHE.slice(-12);
+    let done = 0, total = 0, told = -1;
+    const tell = async () => { // the page shows it if it is waiting for this
+      const percent = Math.min(Math.floor(done / total * 100), 100);
+      if (percent === told) return;
+      told = percent;
+      for (const page of await self.clients.matchAll({ includeUncontrolled: true })) page.postMessage({ version, percent });
+    };
+    const good = async (saved, hash) => saved && [...new Uint8Array(await crypto.subtle.digest('SHA-256', await saved.arrayBuffer()))].map((byte) => byte.toString(16).padStart(2, '0')).join('') === hash;
+    const missing = [];
+    for (const [name, [hash, size]] of Object.entries(FILES)) { // one by one: old phones have little memory
+      if (await good(await cache.match(name), hash)) continue;
+      if (await good(await caches.match(name), hash)) await cache.put(name, await caches.match(name)); // the same as in the version before
+      else { missing.push([name, hash]); total += size; }
+    }
+    for (const [name, hash] of missing) {
+      const answer = await fetch(name, { cache: 'no-cache' });
+      if (!answer.ok) throw new Error(name + ' ' + answer.status);
+      const count = new TransformStream({ transform(part, out) { done += part.length; tell(); out.enqueue(part); } });
+      await cache.put(name, new Response(answer.body.pipeThrough(count), { headers: { 'Content-Type': answer.headers.get('Content-Type') } }));
+      if (!await good(await cache.match(name), hash)) { await cache.delete(name); throw new Error(name + ' is damaged'); }
+    }
   })()));
+  self.addEventListener('message', (event) => { if (event.data === 'start now') self.skipWaiting(); });
   self.addEventListener('activate', (event) => event.waitUntil((async () => {
     for (const old of await caches.keys()) if (old.startsWith('bubu-dudu-') && old !== CACHE) await caches.delete(old);
   })()));

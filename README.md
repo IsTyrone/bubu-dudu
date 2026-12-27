@@ -120,6 +120,7 @@ To open the project in the Godot editor, the same computers work, but an Apple s
 
 - **Movement** is set in tiles and seconds, not in forces. Each bear has a small file with its jump height, time to the top of the jump and speeds, and gravity is worked out from those. Jumps are forgiving: you can press a moment late after leaving a ledge, or a moment early before landing.
 - **Ground** picks its own edges. A level only stores "grass", "soil" or "block", and `ground.gd` chooses the matching picture when the level starts.
+- **Updates**: the game compares its version with the published one when it opens. An old version gets a dark screen with a progress bar over the menu, downloads only the files that changed, and opens again. Without internet, or if the download fails, the old version can be played.
 - **Songs** are played equally loud, using measurements made by `tools/song_loudness.py`. After adding a song, run it and put the number in `music.gd`.
 - **Slow devices** get less snow, leaves and petals: `light_mode.gd` thins them out if the game stays below 40 pictures per second for a few seconds.
 - **Levels** are listed in one place, `levels.gd`. The level pictures, the Next button and the saved scores all follow that list.
@@ -215,6 +216,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |
 | `test_touch` | Touch buttons, and the fit on every device in `tools/devices.json` (run without `--headless`) |
 | `tools/promo/test_worker.js` | The online counter for promo codes, including many people at once (see the top of the file) |
+| `tests/test_update.js` | The update screen, playing without internet and damaged downloads, in a real Chrome (see the top of the file) |
 | `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
 
 ## Credits
