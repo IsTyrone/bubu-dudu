@@ -28,12 +28,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _change_mode() -> void:
-	Levels.store("mode", "hard", not Levels.is_hard())
+	Levels.store("mode", "hard", (Levels.mode() + 1) % Levels.MODES.size())
 	_show_values()
 
 
 func _show_values() -> void:
-	$Ui/Mode.text = "Hard" if Levels.is_hard() else "Easy"
+	$Ui/Mode.text = Levels.MODES[Levels.mode()]
 	$Ui/Diamonds/Row/Count.text = "x %d" % Skins.diamonds()
 
 

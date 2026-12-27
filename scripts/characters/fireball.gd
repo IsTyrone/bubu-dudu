@@ -7,6 +7,7 @@ const LIFE := 2.0
 
 var dir := 1.0
 var time := 0.0
+var speed := SPEED * (1.5 if Levels.mode() == 2 else 1.0)
 
 @onready var ground: Ground = get_tree().get_first_node_in_group("ground")
 
@@ -17,7 +18,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	time += delta
-	position.x += dir * SPEED * delta
+	position.x += dir * speed * delta
 	$Sprite.scale.y = 0.55 + 0.06 * sin(time * 30.0)
 	modulate.a = clampf((LIFE - time) / 0.25, 0.0, 1.0)
 	for body in get_overlapping_bodies():

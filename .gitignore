@@ -30,3 +30,6 @@ tools/promo/.wrangler/
 
 # How to make promo codes, only for this computer
 promo-admin.md
+
+# Cloudflare login details, never to be published
+cloudflare-*.txt

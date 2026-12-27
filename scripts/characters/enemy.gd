@@ -18,8 +18,7 @@ var attacking := 0.0
 
 
 func _ready() -> void:
-	if Levels.is_hard():
-		speed *= 1.5
+	speed *= [1.0, 1.5, 2.0][Levels.mode()] # at 2, Febri is just slower than Dudu walks
 	add_to_group("enemies") # the player's punch looks for them
 
 

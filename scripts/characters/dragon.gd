@@ -28,7 +28,7 @@ func _breathe(side: float) -> void:
 	sprite.flip_h = dir < 0.0
 	sprite.play(attack)
 	attacking = attack_time
-	rest = 1.6 if Levels.is_hard() else 3.2
+	rest = [3.2, 1.6, 1.1][Levels.mode()]
 	breath = 0.24
 
 

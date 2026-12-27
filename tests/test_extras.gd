@@ -1,5 +1,5 @@
 extends SceneTree
-# Checks diamonds, skins, birds, dragons, hard mode, the kiss at the flag and the toilet level:
+# Checks diamonds, skins, birds, dragons, hard and insane mode, the kiss at the flag and the toilet level:
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path . --script res://tests/test_extras.gd
 
 const TILE := 96.0
@@ -214,6 +214,24 @@ func dragon() -> void:
 		hit = hit or p.hurt > 0.0
 	check(hit and p.position.x < 74 * TILE, "its fireball hits a bear who stands still and pushes it away")
 	# Jumping over the next ones
+	check(not await dodge(it), "the fireballs can be jumped over")
+	it.knock_out(1.0)
+	await ticks(200)
+	check(not is_instance_valid(it) and balls().is_empty(), "a beaten dragon stops, and the fire goes out")
+	Levels.store("mode", "hard", 2)
+	for bear in 3:
+		await open(1)
+		p._use_character(bear)
+		it = current_scene.get_node("Enemies/Dragon1")
+		for enemy in current_scene.get_node("Enemies").get_children():
+			if enemy != it:
+				enemy.free()
+		check(not await dodge(it), "%s can jump over the faster fire of insane mode" % ["Bubu", "Dudu", "Both together"][bear])
+	Levels.store("mode", "hard", 0)
+
+
+# Jumps over every fireball for 8 seconds. True if one hit.
+func dodge(it: Dragon) -> bool:
 	p.hurt = 0.0
 	p.safe = 0.0
 	p.position = Vector2(74, 12) * TILE
@@ -221,9 +239,12 @@ func dragon() -> void:
 	it.position.x = 81 * TILE
 	for ball in balls():
 		ball.free()
-	hit = false
+	var hit := false
+	var shots := {}
 	for i in 60 * 8:
-		var near := balls().any(func(ball: Node2D) -> bool: return absf(ball.position.x - p.position.x) < 170.0)
+		for ball in balls():
+			shots[ball.get_instance_id()] = true
+		var near := balls().any(func(ball: Node2D) -> bool: return absf(ball.position.x - p.position.x) < 0.35 * ball.speed)
 		if near and p.is_on_floor():
 			Input.action_press("jump")
 		elif not near:
@@ -231,10 +252,8 @@ func dragon() -> void:
 		await ticks(1)
 		hit = hit or p.hurt > 0.0
 	Input.action_release("jump")
-	check(not hit, "the fireballs can be jumped over")
-	it.knock_out(1.0)
-	await ticks(200)
-	check(not is_instance_valid(it) and balls().is_empty(), "a beaten dragon stops, and the fire goes out")
+	print("      %d fireballs" % shots.size())
+	return hit or shots.size() < 2
 
 
 func modes() -> void:
@@ -254,7 +273,45 @@ func modes() -> void:
 	p.position = flag.position - Vector2(0, 100)
 	await ticks(20)
 	check(p.spawn == start and not flag.visible and not current_scene.get_node("Hud/Progress/Halfway").visible, "and there is no checkpoint")
-	Levels.store("mode", "hard", false)
+	p.knock_back(1.0)
+	check(not current_scene.get_node("Hud/Lives").visible and current_scene.get_node("Hud").lives == 3, "lives don't count in hard mode")
+	Levels.store("mode", "hard", true) # as older versions saved it
+	check(Levels.mode() == 1, "hard mode from an older version is still hard")
+	change_scene_to_file(Levels.SELECT)
+	await ticks(20)
+	button = current_scene.get_node("Ui/Mode")
+	button.pressed.emit()
+	check(button.text == "Insane" and Levels.is_hard(), "after hard comes insane, also without a checkpoint")
+	await open(0)
+	var level := current_scene
+	check(is_equal_approx(level.get_node("Enemies/Kuku7").speed, speed * 2.0), "enemies are twice as fast as in easy mode")
+	var hud := level.get_node("Hud")
+	check(hud.get_node("Lives").visible and hud.lives == 3, "with three lives")
+	hud.add_coin()
+	p.position.y = p.camera.limit_bottom + 3.0 * TILE
+	await ticks(5)
+	check(hud.lives == 2, "a fall costs a life, once")
+	p.knock_back(1.0)
+	check(hud.lives == 1 and hud.get_node("Lives/Count").text == "x 1" and not level.has_node("Fade"), "and so does a hit")
+	var music := root.get_node("Music")
+	p.knock_back(1.0)
+	p.knock_back(1.0)
+	await ticks(60)
+	check(hud.lives == 0 and level.find_children("GameOver*", "CanvasLayer", false, false).size() == 1, "the last one shows game over, once")
+	var over := level.get_node("GameOver")
+	check(over.get_node("Sound").playing == ResourceLoader.exists(over.SOUND) and music.stream_paused, "with its sound instead of the music")
+	hud.pause()
+	var at := p.position.x
+	Input.action_press("move_right")
+	await ticks(60)
+	Input.action_release("move_right")
+	check(not paused and absf(p.position.x - at) < 1.0, "and the bears can't go on")
+	await ticks(120)
+	check(not is_instance_valid(level) and current_scene.scene_file_path == Levels.SELECT and not music.stream_paused, "then the levels are back, and the music too")
+	check(Levels.best(0) == 7, "and the coins don't count")
+	button = current_scene.get_node("Ui/Mode")
+	button.pressed.emit()
+	check(button.text == "Easy" and not Levels.is_hard(), "and then easy again")
 
 
 func kiss() -> void:

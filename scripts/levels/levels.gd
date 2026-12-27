@@ -15,6 +15,7 @@ const LIST := [
 	{name = "Dudu Gotta Go!", scene = "res://scenes/levels/level_9.tscn", picture = "res://assets/levels/9.png"}, # only Dudu, to the toilet
 ]
 const MENU := "res://scenes/ui/main_menu.tscn"
+const MODES := ["Easy", "Hard", "Insane"]
 const SELECT := "res://scenes/ui/level_select.tscn"
 
 static var save_path := "user://progress.cfg" # tests use another file
@@ -44,8 +45,14 @@ static func save_score(index: int, coins: int) -> void:
 
 
 # Hard: faster enemies, more fire and no checkpoint, but twice the chance of a diamond.
+# Insane: the same, but faster still, with even more fire and only a few lives (see hud.gd).
 static func is_hard() -> bool:
-	return stored("mode", "hard", false)
+	return mode() > 0
+
+
+# 0 easy, 1 hard, 2 insane. Older versions saved true for hard, which counts as 1.
+static func mode() -> int:
+	return int(stored("mode", "hard", 0))
 
 
 static func stored(section: String, key: String, default: Variant) -> Variant:

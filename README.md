@@ -34,7 +34,7 @@ This project is only a showcase of my development and prompt engineering skills.
 - **Nine levels**, each with its own look, from a sunny meadow to the northern lights, and a special one where Dudu has to reach the toilet in time, and Bubu throws him the paper
 - **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
 - **Four enemies** to jump on or punch: Kuku, Febri, birds that swoop down and dragons that breathe fire
-- **Easy and hard mode**: hard has faster enemies, more fire and no checkpoint, but twice the chance of a diamond
+- **Easy, hard and insane mode**: hard has faster enemies, more fire and no checkpoint, but twice the chance of a diamond. Insane has even faster enemies and fire, and only three lives: every hit or fall costs one, and without any left it is game over and back to the levels
 - **Diamonds**, sometimes hidden in question blocks or dropped by a beaten bird, which buy six outfits each for Bubu and Dudu in the skin shop. They wear them on every move, and Dudu the bee sips his lemonade when he stands still
 - **Promo codes** for free diamonds, typed in the skin shop. Each works a limited number of times in total, and once on each device
 - **Updates by itself**: when a new version is out, the menu shows a progress bar and the game opens again, with everything saved
@@ -212,7 +212,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
 | `test_levels` | A robot player finishes every level with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
-| `test_extras` | Diamonds, the skin shop, promo codes, birds, dragons, hard mode, the kiss and the toilet level |
+| `test_extras` | Diamonds, the skin shop, promo codes, birds, dragons, hard and insane mode, the kiss and the toilet level |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings, the pause window, pausing by itself, the progress bar and the lighter mode |
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |

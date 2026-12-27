@@ -26,7 +26,7 @@ var current := 0
 var coyote := 0.0
 var buffer := 0.0
 var hurt := 0.0
-var done := false # reached the flag
+var done := false # reached the flag, or game over
 var safe := 0.0
 var fight := 0.0
 var punching := 0.0
@@ -126,6 +126,7 @@ func respawn() -> void:
 	hurt = HURT_TIME
 	safe = SAFE_TIME
 	$HurtSound.play()
+	get_tree().call_group("hud", "lose_life")
 	peak = position.y
 	reset_physics_interpolation()
 	camera.snap()
@@ -163,6 +164,7 @@ func knock_back(dir: float) -> void:
 	punching = 0.0
 	safe = SAFE_TIME
 	$HurtSound.play()
+	get_tree().call_group("hud", "lose_life")
 	camera.shake(0.7)
 
 

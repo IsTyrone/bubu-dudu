@@ -47,7 +47,7 @@
     7298
   ],
   "index.html": [
-    "249e96e242fb41ce4965b2755706e104e486ed618e27ba55fafaf38a2b58ac33",
+    "a170ffc1fc68259244fd8c0478781221f6544ed85c1e77e7f6232571fd214aeb",
     10262
   ],
   "index.icon.png": [
@@ -59,8 +59,8 @@
     282807
   ],
   "index.pck": [
-    "8edf7a69dfc39bf228b6d0c84e6de73851c0c6a70fe272461cf9b4fe3953bbfa",
-    25279920
+    "09cd1f1e20c2c39a80c3acab475ea54eb6806b4f5d156a5f55b164ae48b418ad",
+    26061944
   ],
   "index.png": [
     "604240787a94de2995f2d187c1d8d7fe5d570dec867612b1f768f902d5c293d9",
@@ -70,4 +70,4 @@
     "ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
     32012415
   ]
-}, 'bubu-dudu-829011086e8f');
+}, 'bubu-dudu-d70f355bb305');
