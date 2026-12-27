@@ -14,7 +14,7 @@ const BUTTON := 0.8 # inches: the arrows, about a thumb wide
 const BIGGEST := 180.0 # game pixels, so they stay on the soil and don't cover the bears
 
 var on := false # true when playing by touch
-var playing := false # in a level, not in a menu
+var playing := false # in a level or a race, not in a menu
 var pause_when_away := true # off in tests, where the window often isn't in front
 var page_hidden: JavaScriptObject # keeps the callback alive
 
@@ -46,7 +46,7 @@ func _on_page_hidden(_event: Array) -> void:
 
 func _leave() -> void:
 	var scene := get_tree().current_scene if is_inside_tree() else null
-	if scene and scene.has_node("Player"):
+	if scene and scene.has_node("Hud"):
 		scene.get_node("Hud").pause()
 
 
@@ -66,15 +66,15 @@ func _process(_delta: float) -> void:
 	if scene == null:
 		return
 	var player: Player = scene.get_node_or_null("Player") as Player
-	if playing != (player != null) or not scene.has_meta("fitted"):
-		playing = player != null
+	if playing != scene.has_node("Hud") or not scene.has_meta("fitted"):
+		playing = scene.has_node("Hud")
 		scene.set_meta("fitted", true)
 		fit()
 	visible = on
 	for button: Node in get_children():
 		if button is TouchScreenButton:
-			button.visible = playing and not player.done and not get_tree().paused
-	if playing:
+			button.visible = player != null and not player.done and not get_tree().paused
+	if player:
 		$Swap.visible = $Swap.visible and player.only < 0
 		$Punch.visible = $Punch.visible and player.characters[player.current].can_punch
 		scene.get_node("Hud/Help").visible = not on
@@ -147,6 +147,8 @@ func _place(size: float, view: Vector2, safe: Vector2) -> void:
 		if control:
 			control.offset_left = corner[1] + safe.x * corner[3]
 			control.offset_right = corner[2] + safe.x * (-1.0 if control.name == "Progress" else corner[3])
+	if scene is Race:
+		scene.get_node("Hud").place_touch(size, view, safe)
 
 
 func _put(button: TouchScreenButton, left: float, bottom: float, size: float) -> void:

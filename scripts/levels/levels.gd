@@ -16,6 +16,7 @@ const LIST := [
 ]
 const MENU := "res://scenes/ui/main_menu.tscn"
 const MODES := ["Easy", "Hard", "Insane"]
+const GAMES := "res://scenes/ui/games.tscn"
 const SELECT := "res://scenes/ui/level_select.tscn"
 
 static var save_path := "user://progress.cfg" # tests use another file
@@ -31,6 +32,19 @@ static func index_of(scene: String) -> int:
 # Most coins collected in a finished run, or -1 if the level was never finished.
 static func best(index: int) -> int:
 	return stored("coins", _key(index), -1)
+
+
+# The best scores of all levels together. They open the other games, and are never spent.
+static func coins() -> int:
+	var sum := 0
+	for i in LIST.size():
+		sum += maxi(best(i), 0)
+	return sum
+
+
+# On this computer everything is open, like the diamonds.
+static func unlocked(price: int) -> bool:
+	return Skins.unlimited or coins() >= price
 
 
 # The name a score is saved under: where the scenes were at first, so that old scores still count.

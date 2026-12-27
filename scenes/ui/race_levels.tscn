@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/level_select.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/race_levels.gd" id="2"]
+
+[node name="RaceLevels" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Title" parent="Ui"]
+text = "Choose a race"
+
+[node name="Cards" parent="Ui"]
+offset_left = 0.0
+offset_top = -155.0
+offset_right = 0.0
+offset_bottom = 155.0

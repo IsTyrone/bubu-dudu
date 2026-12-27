@@ -31,6 +31,7 @@ This project is only a showcase of my development and prompt engineering skills.
 
 ## Features
 
+- **Two games in one**: the adventure below, and kart racing over the hills, which opens at 150 coins (your best scores together; nothing is spent). Race the computer, or each other with two players on one keyboard or tablet. Three roads: easy has hills and rocks, hard adds holes, ledges and high roads, and insane has wider holes and islands to hop across. Three hearts give a boost
 - **Nine levels**, each with its own look, from a sunny meadow to the northern lights, and a special one where Dudu has to reach the toilet in time, and Bubu throws him the paper
 - **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
 - **Four enemies** to jump on or punch: Kuku, Febri, birds that swoop down and dragons that breathe fire
@@ -212,6 +213,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
 | `test_levels` | A robot player finishes every level with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
+| `test_race` | The choice of games, unlocking, and the races against the computer and for two |
 | `test_extras` | Diamonds, the skin shop, promo codes, birds, dragons, hard and insane mode, the kiss and the toilet level |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings, the pause window, pausing by itself, the progress bar and the lighter mode |

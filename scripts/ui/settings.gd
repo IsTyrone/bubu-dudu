@@ -3,7 +3,8 @@ extends CanvasLayer
 
 signal closed
 
-var level: Node # the paused level, if there is one
+var level: Node # the paused level or race, if there is one
+var back := Levels.SELECT # where its Exit button goes
 
 
 func _ready() -> void:
@@ -17,7 +18,7 @@ func _ready() -> void:
 	$Panel/Resume.visible = level != null
 	if level:
 		$Panel/Title.text = "Paused"
-		$Panel/Exit.text = "Levels"
+		$Panel/Exit.text = "Levels" if back == Levels.SELECT else "Leave"
 		$Panel/Exit.position.x = 80.0
 		$Panel/Exit.pressed.connect(_leave)
 	else:
@@ -58,7 +59,7 @@ func _show_values() -> void:
 
 func _leave() -> void:
 	_close()
-	Levels.fade_to(level, Levels.SELECT)
+	Levels.fade_to(level, back)
 
 
 func _close() -> void:

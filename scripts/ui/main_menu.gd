@@ -11,7 +11,7 @@ var ride_speed := 12.0 # pictures per second
 
 
 func _ready() -> void:
-	play.pressed.connect(Levels.fade_to.bind(self, Levels.SELECT))
+	play.pressed.connect(Levels.fade_to.bind(self, Levels.GAMES))
 	play.pressed.connect(Touch.fill_screen)
 	gear.pressed.connect(_open_settings)
 	play.grab_focus()

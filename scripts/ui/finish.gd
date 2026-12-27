@@ -4,6 +4,7 @@ extends CanvasLayer
 var level := 0
 var coins := 0
 var time := 0.0
+var race := {} # after a race instead of a level: the title and the winner's time
 
 
 func _ready() -> void:
@@ -12,8 +13,18 @@ func _ready() -> void:
 		Levels.save_score(level, coins)
 	$Panel/Coins.text = "x %d" % coins
 	$Panel/Next.visible = level >= 0 and not is_last
-	$Panel/Next.pressed.connect(func() -> void: Levels.fade_to(self, Levels.LIST[level + 1].scene))
-	$Panel/All.pressed.connect(Levels.fade_to.bind(self, Levels.SELECT))
+	if race:
+		$Panel/Title.text = race.title
+		$Panel/Coin.visible = false
+		$Panel/Coins.text = "%d:%04.1f" % [int(race.time) / 60, fmod(race.time, 60.0)]
+		$Panel/Coins.offset_left = 800.0
+		$Panel/Coins.offset_right = 1220.0
+		$Panel/Coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		$Panel/Next.text = "Again"
+		$Panel/Next.visible = true
+		$Panel/All.text = "Back"
+	$Panel/Next.pressed.connect(func() -> void: Levels.fade_to(self, Race.SCENE if race else Levels.LIST[level + 1].scene))
+	$Panel/All.pressed.connect(Levels.fade_to.bind(self, Race.LEVELS if race else Levels.SELECT))
 	if is_last:
 		$Panel/Title.text = "You did it!"
 

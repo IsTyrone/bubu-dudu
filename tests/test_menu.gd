@@ -1,5 +1,5 @@
 extends SceneTree
-# Checks that the game opens on the menu and that Play leads to the level pictures:
+# Checks that the game opens on the menu and that Play leads to the choice of games:
 #   tools\godot\Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path . --script res://tests/test_menu.gd
 
 var failed := 0
@@ -25,7 +25,7 @@ func _initialize() -> void:
 			press.keycode = KEY_ENTER
 			await tap(press)
 		await ticks(60)
-		check(current_scene != null and current_scene.name == "LevelSelect", "%s opens the level pictures" % way)
+		check(current_scene != null and current_scene.name == "Games", "%s opens the choice of games" % way)
 	print("FAILED: %d" % failed if failed else "ALL PASSED")
 	quit(1 if failed else 0)
 

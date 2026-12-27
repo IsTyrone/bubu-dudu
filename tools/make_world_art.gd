@@ -58,6 +58,8 @@ func _init() -> void:
 			_tiles()
 		_plants()
 		_hills()
+		if theme in ["_autumn", "_snow"]:
+			_road()
 	theme = ""
 	palette = {}
 	_cactus()
@@ -67,6 +69,7 @@ func _init() -> void:
 	_bird()
 	_dragon()
 	_toilet()
+	_racing()
 	quit()
 
 
@@ -575,6 +578,60 @@ func _toilet() -> void:
 		for p: Array in [[62, 78, 44], [112, 58, 48], [162, 76, 46], [84, 120, 44], [140, 122, 46], [62, 186, 14], [44, 214, 8]]:
 			cloud += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % [p[0], p[1], p[2] + look[0], look[1]]
 	_save("ui/thought", 220, 230, cloud + '<g transform="translate(2 -42) scale(0.95)">%s</g>' % _toilet_picture())
+
+
+# ---------------------------------------------------------------- racing
+
+# The karts are as big as the bears' own pictures (320 px a frame), so the outlines are equally thick.
+func _racing() -> void:
+	for look: Array in [["bubu", "#ffa9c6", "#f0608f", "#ffd9e6"], ["dudu", "#9ad4f5", "#4a9ade", "#d8f0ff"]]:
+		var s := '<g %s><path d="M34 132 L12 128 M34 146 L10 146" stroke-width="13"/><path d="M34 132 L13 128 M34 146 L11 146" stroke="#c9c2d6" stroke-width="5"/>' % INK # exhaust
+		s += '<path d="M36 176 C22 160 20 104 38 84 C50 72 72 76 80 98 C86 112 98 116 118 116 L200 116 C216 116 220 106 236 102 C272 94 318 104 336 134 C348 154 344 178 326 184 L56 186 Q42 184 36 176 Z" fill="%s"/>' % _down(look[1], look[2], 80, 186)
+		s += '<path d="M48 98 Q56 88 66 98 M240 116 Q276 108 306 124" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.75"/>'
+		s += '<path d="M42 160 H336" fill="none" stroke="%s" stroke-width="9" opacity="0.9"/>' % look[3]
+		s += '<ellipse cx="326" cy="138" rx="11" ry="14" fill="#fff3b8"/><path d="M318 170 H346 Q356 178 346 187 H318 Q310 178 318 170 Z" fill="#fff6d6"/>'
+		s += '<circle cx="158" cy="146" r="25" fill="#fff6d6"/><path d="%s" transform="translate(158 148) scale(0.55)" fill="%s" stroke="none"/></g>' % [HEART, look[2]]
+		_save("race/kart_" + look[0], 360, 200, s)
+	var wheel := '<g %s><circle cx="40" cy="40" r="35" fill="#6b5560"/><circle cx="40" cy="40" r="20" fill="#fff6d6"/>' % INK
+	for i in 5:
+		wheel += '<path d="M40 40 L%f %f" stroke-width="4"/>' % [40 + 16 * cos(TAU * i / 5), 40 + 16 * sin(TAU * i / 5)]
+	_save("race/wheel", 80, 80, wheel + '<circle cx="40" cy="40" r="6" fill="#ffd35c"/></g>')
+	_save("race/shadow", 200, 40, _oval(100, 20, 96, 17, "#3a2412", 0.3))
+	# Lies flat on the road
+	var pad := '<path d="M34 6 H246 L226 50 H8 Z" fill="%s" stroke="%s" stroke-width="5" stroke-linejoin="round"/>' % [_across("#f0608f", "#ffa9c6", 0, 250, 1, 1), LINE]
+	for x: int in [48, 104, 160]:
+		pad += '<path d="M%d 14 H%d L%d 28 L%d 42 H%d L%d 28 Z" fill="#fff6d6"/>' % [x, x + 24, x + 42, x + 12, x - 12, x + 18]
+	_save("race/boost", 254, 56, pad)
+	_save("ui/padlock", 128, 128, '<g stroke="%s" stroke-width="8" stroke-linejoin="round"><path d="M34 62 V44 C34 4 94 4 94 44 V62 H78 V46 C78 26 50 26 50 46 V62 Z" fill="#d9d4e4"/><rect x="18" y="56" width="92" height="64" rx="16" fill="%s"/></g><path d="M30 68 H72" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.7"/><path d="%s" transform="translate(64 90) scale(0.6)" fill="%s"/>' % [LINE, _down("#ffe07a", "#f5ac2c", 56, 120), HEART, LINE])
+	_road()
+
+
+# One piece of road that repeats, bent over the hills by track.gd: grass, the road, grass hanging over the edge, soil.
+func _road() -> void:
+	const W := 384
+	var before := rng.state # the other pictures stay as they are
+	rng.seed = 5
+	var s := '<rect y="110" width="384" height="402" fill="#cf9259"/>'
+	for i in 16:
+		var at := Vector2(rng.randf_range(30, W - 30), rng.randf_range(185, 490))
+		s += _oval(at.x, at.y, rng.randf_range(12, 24), rng.randf_range(5, 8), "#b87a45", 0.7)
+	for i in 9:
+		var at := Vector2(rng.randf_range(20, W - 20), rng.randf_range(185, 480))
+		s += '<ellipse cx="%f" cy="%f" rx="6" ry="4.500" fill="#fbe0bd" stroke="#8a5531" stroke-width="1.6"/>' % [at.x, at.y]
+	s += '<rect y="140" width="384" height="34" fill="#9a6239" opacity="0.35"/>'
+	var edge := "M-20 90 H404 V146 H384 "
+	for i in 8:
+		edge += "Q%d %d %d 146 " % [W - i * 48 - 24, 186 if i % 2 else 176, W - (i + 1) * 48]
+	s += '<path d="%sH-20 Z" fill="%s" stroke="#2f8a3e" stroke-width="4"/><rect y="98" width="384" height="8" fill="#c9f58d"/>' % [edge, _down("#8be35f", "#47ae47", 100, 180)]
+	s += '<rect y="8" width="384" height="22" fill="#7fd866"/><rect y="6" width="384" height="6" fill="#d8fb9c"/>'
+	s += '<rect y="28" width="384" height="72" fill="%s"/><rect y="28" width="384" height="5" fill="%s"/><rect y="96" width="384" height="5" fill="%s"/>' % ([_down("#c3cde8", "#9daad2", 28, 100), "#7f8dba", "#7f8dba"] if theme == "_snow" else [_down("#f3d9b0", "#e6bf8b", 28, 100), "#c08a5a", "#c08a5a"])
+	for x: int in [30, 158, 286]:
+		s += '<path d="M%d 60 h58 l-5 8 h-58 Z" fill="#fff6d6"/>' % x
+	var colors := defs
+	_save("race/road", W, 512, s)
+	defs = colors + '<clipPath id="shelf"><rect width="384" height="204"/></clipPath>' # the high roads: only a thin layer of soil
+	_save("race/shelf", W, 208, '<g clip-path="url(#shelf)">%s</g><rect y="198" width="384" height="6" fill="#7a4a2a"/>' % s)
+	rng.state = before
 
 
 # ---------------------------------------------------------------- helpers
