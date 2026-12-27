@@ -35,7 +35,8 @@ This project is only a showcase of my development and prompt engineering skills.
 - **Three ways to play**, swapped at any time: Bubu is faster and jumps higher, Dudu is slower and easier to land, and together (Bubu riding on Dudu) they are in between
 - **Four enemies** to jump on or punch: Kuku, Febri, birds that swoop down and dragons that breathe fire
 - **Easy and hard mode**: hard has faster enemies, more fire and no checkpoint, but twice the chance of a diamond
-- **Diamonds**, sometimes hidden in question blocks, which buy six outfits each for Bubu and Dudu in the skin shop. They wear them on every move, and Dudu the bee sips his lemonade when he stands still
+- **Diamonds**, sometimes hidden in question blocks or dropped by a beaten bird, which buy six outfits each for Bubu and Dudu in the skin shop. They wear them on every move, and Dudu the bee sips his lemonade when he stands still
+- **Promo codes** for free diamonds, typed in the skin shop. Each works a limited number of times in total, and once on each device
 - **A kiss at the flag**: the other bear waits there, Bubu jumps into Dudu's arms, and they tumble into the grass
 - Coins, question blocks, a progress bar, and a hug at the end of every level
 - Your best coin score is saved for each level
@@ -178,6 +179,18 @@ node tools/serve.js      # then open http://localhost:8060
 
 **To see it on every iPhone and iPad,** open `http://localhost:8060/simulator.html` while that server runs. It copies the screen size, camera cut-out and touch of each device in `tools/devices.json`, but not Safari itself or the speed of a real device.
 
+**To make promo codes,** you need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, where a small program (`tools/promo/worker.js`) counts how often each code was used. Set it up once, from `tools/promo`:
+
+```bash
+npm install
+npx wrangler login
+npx wrangler d1 create bubu-promo                              # put the id it shows in wrangler.jsonc
+npx wrangler d1 execute bubu-promo --remote --file schema.sql
+npx wrangler deploy                                            # put the address it shows in scripts/ui/promo.gd
+```
+
+After that, `node tools/promo/make_code.js` (or `Make promo code.cmd` on Windows) asks for the code, the diamonds and how many times it can be redeemed. It works straight away, without a new version of the game. Without an address in `promo.gd`, the shop has no promo button.
+
 **To add a level,** copy one of the scenes in `scenes/levels`, change it in the editor, and add a line to `scripts/levels/levels.gd`. Then run `tools/make_level_pictures.gd` to take its picture. The level screen has room for ten.
 
 The music, the cry and the original GIFs are not included, so a fresh copy has no music and a simple beep for the cry, and the tools that cut out the characters need your own GIFs. The finished sprite sheets are included.
@@ -196,11 +209,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_levels.gd
 | `test_enemy` | Stomping, punching, getting hit, and enemies turning at ledges |
 | `test_polish` | Coins, question blocks, particles and the camera |
 | `test_levels` | A robot player finishes every level with each bear and with the two together, and from the checkpoint; reaching the blocks, scores and the end screen |
-| `test_extras` | Diamonds, the skin shop, birds, dragons, hard mode, the kiss and the toilet level |
+| `test_extras` | Diamonds, the skin shop, promo codes, birds, dragons, hard mode, the kiss and the toilet level |
 | `test_menu` | The main menu, by mouse and keyboard |
 | `test_settings` | Volume, mute, songs, saved settings, the pause window, pausing by itself, the progress bar and the lighter mode |
 | `test_christmas` | The Christmas dates, that the hat fits every picture of both bears, and that everything is normal again afterwards |
 | `test_touch` | Touch buttons, and the fit on every device in `tools/devices.json` (run without `--headless`) |
+| `tools/promo/test_worker.js` | The online counter for promo codes, including many people at once (see the top of the file) |
 | `test_block_visible` | Blocks are drawn correctly after being hit (run without `--headless`) |
 
 ## Credits

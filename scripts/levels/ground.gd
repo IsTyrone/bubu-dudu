@@ -41,6 +41,11 @@ func _open(cell: Vector2i, area: Rect2i) -> bool:
 	return cell.x >= area.position.x and cell.x < area.end.x and get_cell_atlas_coords(cell) in [Vector2i(-1, -1), BLOCK, QUESTION]
 
 
+# Is it a diamond this time? For question blocks and beaten birds.
+static func lucky() -> bool:
+	return randf() < diamond_chance * (2.0 if Levels.is_hard() else 1.0)
+
+
 func bump(cell: Vector2i) -> void:
 	var kind := get_cell_atlas_coords(cell)
 	if kind not in [BLOCK, QUESTION] or bouncing.has(cell):
@@ -50,7 +55,7 @@ func bump(cell: Vector2i) -> void:
 		set_cell(cell, 0, EMPTY)
 		var coin: Coin = COIN.instantiate()
 		coin.position = map_to_local(cell)
-		coin.diamond = randf() < diamond_chance * (2.0 if Levels.is_hard() else 1.0)
+		coin.diamond = lucky()
 		coin.show_behind_parent = true # comes out from behind the block
 		add_child(coin)
 		coin.pop_out()

@@ -4,6 +4,7 @@ extends CanvasLayer
 signal closed
 
 const DIAMOND := preload("res://assets/world/diamond.png")
+const PROMO := preload("res://scenes/ui/promo.tscn")
 
 var who := "bubu"
 
@@ -14,6 +15,8 @@ func _ready() -> void:
 	$Panel/Bubu.pressed.connect(_show_bear.bind("bubu"))
 	$Panel/Dudu.pressed.connect(_show_bear.bind("dudu"))
 	$Panel/Close.pressed.connect(_close)
+	$Panel/Promo.pressed.connect(_open_promo)
+	$Panel/Promo.visible = Promo.server != ""
 	var view := get_viewport().get_visible_rect().size
 	$Panel.scale = Vector2.ONE * minf(view.y / 1040.0, 1.0)
 	_show_bear(who)
@@ -94,10 +97,21 @@ func _show_values() -> void:
 
 func _on_card(skin: String) -> void:
 	if Skins.choose(who, skin):
-		$Panel/Hint.text = "Find diamonds in the ? blocks"
+		$Panel/Hint.text = "Find diamonds in ? blocks and birds"
 	else:
-		$Panel/Hint.text = "%d more diamonds needed. Find them in the ? blocks!" % (Skins.LIST[skin].price - Skins.diamonds())
+		$Panel/Hint.text = "%d more diamonds needed. Look in ? blocks and birds!" % (Skins.LIST[skin].price - Skins.diamonds())
 	_show_values()
+
+
+# Hiding the shop also keeps the arrow keys inside the window.
+func _open_promo() -> void:
+	var window := PROMO.instantiate()
+	window.closed.connect(func() -> void:
+		$Panel.visible = true
+		_show_values()
+		$Panel/Promo.grab_focus())
+	$Panel.visible = false
+	add_child(window)
 
 
 func _close() -> void:

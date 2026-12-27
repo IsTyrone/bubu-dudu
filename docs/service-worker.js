@@ -17,10 +17,10 @@
   "index.apple-touch-icon.png": "sha256-odVi1vIGirdWJih/K353Bk6Yem5vgys4u3CKWt1S0gs=",
   "index.audio.position.worklet.js": "sha256-lWOnHM8B5Aiyyjf1oMmUWknwPCSXHDx7iLwMjwR6dKk=",
   "index.audio.worklet.js": "sha256-W0dqnJzmQsDuQlZDbRvDHZw4+GisoPmo4qV8GNLewqM=",
-  "index.html": "sha256-8V2iJ4jCOQr0mWY4jaQeYrvHWuHmOtyCTLI2/Pdao/w=",
+  "index.html": "sha256-Z3yiQ42lbqq9OID+XpYewKSvMSW9pdeprYpKFhLMuJo=",
   "index.icon.png": "sha256-kzQ6TUkYSlcKL4ggllV/UIIjzH2l7nSwMXuYcchStzc=",
   "index.js": "sha256-xDDQ6Pv9u3VrGAnve1u1oxMTJe0QC9I8j/nzUxKbvRY=",
-  "index.pck": "sha256-mx15uKPdJ9NeEnYHpPsRy0imJBC7kSGLuS1CdxGnMOU=",
+  "index.pck": "sha256-jt96ad/Dm/IottDITm3nOFHAxqcP4nJGHPm0/jlTu/o=",
   "index.png": "sha256-YEJAeHqU3imV8tGHwdjX/l1XDeyGdhKx92j5AtXCk9k=",
   "index.wasm": "sha256-/5pt0ShiVoDlYUTGgUQ5fDroEY97SvI63oXlre5ERuA="
-}, 'bubu-dudu-6df925e274d2');
+}, 'bubu-dudu-f1c298ed6619');

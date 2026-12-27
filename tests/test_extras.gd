@@ -12,11 +12,13 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(Levels.save_path)
 	check(Skins.diamonds() == 999 and Skins.unlimited, "unlimited diamonds while debugging")
 	Skins.unlimited = false
+	Promo.server = "http://127.0.0.1:1" # nobody answers there
 	await ticks(2)
 	root.get_node("Christmas").on = false
 	root.get_node("Touch").pause_when_away = false
 	await diamonds()
 	await shop()
+	await promo()
 	await bird()
 	await dragon()
 	await modes()
@@ -116,6 +118,43 @@ func shop() -> void:
 	Skins.choose("dudu", Skins.NONE)
 
 
+func promo() -> void:
+	change_scene_to_file(Levels.SELECT)
+	await ticks(20)
+	current_scene.get_node("Ui/Skins").pressed.emit()
+	await ticks(3)
+	var shop := current_scene.get_node("Skins")
+	shop.get_node("Panel/Promo").pressed.emit()
+	await ticks(3)
+	var window: Promo = shop.get_node("Promo")
+	var message: Label = window.get_node("Panel/Message")
+	for key in "LOVEX":
+		window.find_child(key, true, false).pressed.emit()
+	window.find_child("Erase", true, false).pressed.emit()
+	check(window.code.text == "LOVE", "a promo code can be typed with the buttons")
+	var before := Skins.diamonds()
+	window._redeem()
+	check(window.asked == "LOVE", "it asks online")
+	window.get_node("Request").cancel_request()
+	for answer: Array in [[0, "", "No connection. Try again later"], [404, "{}", "This code doesn't exist"], [410, "{}", "This code is all used up"], [200, "<html>", "No connection. Try again later"]]:
+		window.asked = "LOVE"
+		window._on_answer(0, answer[0], [], answer[1].to_utf8_buffer())
+		check(message.text == answer[2] and Skins.diamonds() == before, "answer %d gives no diamonds: %s" % [answer[0], answer[2]])
+	window.asked = "LOVE"
+	window._on_answer(0, 200, [], '{"diamonds":10}'.to_utf8_buffer())
+	check(Skins.diamonds() == before + 10, "a good code gives its diamonds")
+	window.code.text = "love"
+	window._redeem()
+	check(message.text == "You already used this code" and not window.asked, "only once on this device")
+	window.code.text = "A&B"
+	window._redeem()
+	check(message.text == "This code doesn't exist" and not window.asked, "odd signs are never sent")
+	window.get_node("Panel/Close").pressed.emit()
+	await ticks(3)
+	check(shop.get_node("Panel").visible and shop.get_node("Panel/Diamonds").text == "x %d" % (before + 10), "back in the shop, the new diamonds are there")
+	Skins.earn(-10)
+
+
 func bird() -> void:
 	await open(0)
 	var it: Bird = current_scene.get_node("Enemies/Bird1")
@@ -148,6 +187,15 @@ func bird() -> void:
 	check(p.velocity.y < 0.0 and p.hurt == 0.0, "it can be jumped on")
 	await ticks(50)
 	check(not is_instance_valid(it), "and is gone")
+	var before := Skins.diamonds()
+	for luck: float in [0.0, 1.0]:
+		Ground.diamond_chance = luck
+		await open(0)
+		current_scene.get_node("Enemies/Bird1").knock_out(1.0)
+		current_scene.get_node("Enemies/Kuku7").knock_out(1.0)
+		await ticks(60)
+		check(Skins.diamonds() == before + int(luck), "a beaten bird gives a diamond, other enemies don't" if luck else "without luck a bird gives nothing")
+	Ground.diamond_chance = 0.0
 
 
 func dragon() -> void:

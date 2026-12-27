@@ -23,3 +23,10 @@ bugs/
 # Session notes, only for this computer
 HANDOFFS/
 handoff_*.md
+
+# The promo code counter: downloaded programs and local tries
+tools/promo/node_modules/
+tools/promo/.wrangler/
+
+# How to make promo codes, only for this computer
+promo-admin.md
